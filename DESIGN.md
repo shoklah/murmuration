@@ -2,198 +2,322 @@
 version: alpha
 name: Murmuration
 description: >
-  Starling plumage. A near-black page, a green and violet sheen on the rooms, speckle cream for
-  counts and the one main action, bill yellow for the active star. Dark only.
+  An arcade cabinet at dusk. A pixel sunset behind the header, a telephone pole down the room list,
+  each room a neon wire with one pixel bird per student. Dark only.
 colors:
-  primary: "#f4ecd6"
-  primary-foreground: "#14161a"
-  background: "#0d0f12"
-  foreground: "#f1ead8"
-  card: "#15181d"
-  card-foreground: "#f1ead8"
-  popover: "#181b21"
-  popover-foreground: "#f1ead8"
-  secondary: "#2a2740"
-  secondary-foreground: "#e6dcff"
-  muted: "#1a1d23"
-  muted-foreground: "#aaa694"
-  accent: "#1c2a29"
-  accent-foreground: "#f1ead8"
-  destructive: "#ff9580"
-  border: "#2a2d33"
-  input: "#4c4f55"
-  ring: "#58cfae"
-  field: "#101216"
-  star: "#f6c544"
-  sheen-green: "#40be9c"
-  sheen-violet: "#8468ff"
-  line: "#f4ecd6"
+  primary: "#ffe14d"
+  primary-foreground: "#100d22"
+  primary-base: "#c9a800"
+  background: "#100d22"
+  foreground: "#f1eeff"
+  card: "#18143a"
+  card-foreground: "#f1eeff"
+  popover: "#1f1a47"
+  popover-foreground: "#f1eeff"
+  secondary: "#2a2458"
+  secondary-foreground: "#f1eeff"
+  secondary-base: "#1a1640"
+  muted: "#1f1a47"
+  muted-foreground: "#b4addc"
+  accent: "#262054"
+  accent-foreground: "#f1eeff"
+  destructive: "#ff6b6b"
+  border: "#3d3577"
+  input: "#7066c0"
+  ring: "#4cd4ff"
+  field: "#1f1a47"
+  line: "#3d3577"
+  star: "#ffe14d"
+  headline: "#ffe14d"
+  headline-shadow: "#ff5d8f"
+  stage-1: "#ff5d8f"
+  stage-2: "#4dff8f"
+  stage-3: "#4cd4ff"
+  stage-4: "#c48bff"
+  stage-5: "#ff9a3d"
+  group-1: "#f1eeff"
+  group-2: "#4d6bff"
+  group-3: "#c6ff3d"
+  group-4: "#ff3b3b"
+  pole: "#3d3577"
+  pole-lit: "#7066c0"
+  pole-shade: "#241f52"
+  sprite-ink: "#100d22"
+  sprite-shine: "#ffffff8c"
+  shade: "#00000059"
+  hills: "#241f52"
 typography:
   body:
-    fontFamily: Source Sans 3 Variable
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.45
-  title:
-    fontFamily: Source Sans 3 Variable
+    fontFamily: VT323
     fontSize: 20px
-    fontWeight: 650
-    letterSpacing: 0.005em
+    fontWeight: 400
+    lineHeight: 1.15
+  count:
+    fontFamily: VT323
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: 1.15
+  small:
+    fontFamily: VT323
+    fontSize: 17px
+    fontWeight: 400
+    lineHeight: 1.15
+  title:
+    fontFamily: Silkscreen
+    fontSize: 25px
+    fontWeight: 700
+    letterSpacing: -0.02em
+  room:
+    fontFamily: Silkscreen
+    fontSize: 15px
+    fontWeight: 400
   heading:
-    fontFamily: Source Sans 3 Variable
-    fontSize: 14px
-    fontWeight: 650
-  label:
-    fontFamily: Source Sans 3 Variable
-    fontSize: 14px
-    fontWeight: 600
+    fontFamily: Silkscreen
+    fontSize: 13px
+    fontWeight: 400
+  lane:
+    fontFamily: Silkscreen
+    fontSize: 12px
+    fontWeight: 400
+  tag:
+    fontFamily: Silkscreen
+    fontSize: 9px
+    fontWeight: 400
 rounded:
-  sm: 4px
-  md: 8px
-  lg: 10px
-  full: 999px
+  sm: 0px
+  md: 0px
+  lg: 0px
+  full: 0px
 spacing:
   row: 32px
   inside-group: 4px
-  between-groups: 20px
+  between-groups: 16px
   page: 12px
+  pole-gutter: 32px
+  wire: 66px
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
     rounded: "{rounded.md}"
   button-outline:
-    backgroundColor: transparent
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.md}"
-  room:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.card-foreground}"
-    rounded: "{rounded.lg}"
-  room-count:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.full}"
-  badge:
     backgroundColor: "{colors.secondary}"
     textColor: "{colors.secondary-foreground}"
-    rounded: "{rounded.full}"
+    rounded: "{rounded.md}"
+  room-count:
+    backgroundColor: "{colors.stage-1}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.md}"
+  lane-label:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+  field:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+  alert:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.card-foreground}"
+    rounded: "{rounded.md}"
 ---
 
 # Murmuration
 
 ## Overview
 
-A murmuration is a flock of starlings. The look is one starling up close: glossy near-black
-feathers that turn green or violet with the light, pale speckles, a yellow bill.
+A murmuration is a flock of birds. The look is an arcade cabinet showing one at dusk, in the same
+family as the standup tracker's cabinet.
 
-- The page is the feather: near-black and quiet.
-- Each room is a patch of plumage: a dark panel with a faint green and violet sheen.
-- Students are the speckles: in the tally a room is a small cluster, one cream mark per student.
-- The bill is the one warm colour, kept for the active star.
+- Every bird is one real student of the call. There are no decorative birds.
+- The header is a pixel sunset. In it, the tally: one lane per stage, and in each lane one small
+  flock per room.
+- A telephone pole stands in the room list and rises into the sky, so header and list are one
+  picture. The header has no hard bottom edge: its ground is the page's colour.
+- Each room is a neon wire off the pole, in its stage's colour, with one perched bird per student
+  and the students' rows under it.
+- A yellow sparkle above a bird is an active student. A working group shows as its colour on the
+  wings in flight and as a leg ring on the wire.
 
-It is used in a 360 px side panel beside Meet's dark window, during a live call. Reading speed
-comes first: rows on one grid, one line each, actions as icons at the trailing edge.
+It is used in a side panel beside Meet's dark window, 360 px wide or a little more, during a live
+call. The tally shows the split at a glance; the room list is where rooms are checked and edited.
+The tally and the wires may say the same thing; they only look different.
 
 ## Colors
 
 | Role | Value | Used for |
 |---|---|---|
-| background | `#0d0f12` | the page |
-| foreground | `#f1ead8` | text |
-| card | `#15181d` | rooms, alerts |
-| popover | `#181b21` | open dropdowns |
-| primary | `#f4ecd6` | the one main action per state (Start, Split, Fill), room counts, checked boxes |
-| primary-foreground | `#14161a` | text on primary |
-| secondary | `#2a2740` | pressed icon buttons, `new` and `?` badges |
-| secondary-foreground | `#e6dcff` | text on secondary |
-| muted | `#1a1d23` | quiet fills |
-| muted-foreground | `#aaa694` | metadata, hints, unlit icons |
-| accent | `#1c2a29` | the highlighted item in a dropdown |
-| destructive | `#ff9580` | error text and the error box's border |
-| border | `#2a2d33` | table and box lines |
-| input | `#4c4f55` | kept for the stack's components; the look's own borders are cream hairlines |
-| ring | `#58cfae` | keyboard focus |
-| field | `#101216` | the fill of fields and dropdowns |
-| star | `#f6c544` | a lit active star, in rows and in the tally |
-| sheen-green, sheen-violet | `#40be9c`, `#8468ff` | the sheen only, at 20 to 30 % opacity |
-| line | `#f4ecd6` at 14 % | room outlines and the rule under a room's name |
+| background | `#100d22` | the page, the ground, sprite outlines |
+| foreground | `#f1eeff` | text |
+| card | `#18143a` | alerts |
+| popover | `#1f1a47` | open dropdowns |
+| primary | `#ffe14d` | the one main action per state (Start, Split, Fill), checked boxes |
+| primary-foreground | `#100d22` | text on primary and on a room count |
+| primary-base | `#c9a800` | the base strip of the primary button |
+| secondary | `#2a2458` | outline buttons, pressed icon buttons, `new` and `?` badges |
+| secondary-base | `#1a1640` | the base strip of an outline button |
+| muted | `#1f1a47` | quiet fills |
+| muted-foreground | `#b4addc` | metadata, hints, unlit icons, section headings |
+| accent | `#262054` | the row under the mouse, the highlighted item in a dropdown |
+| destructive | `#ff6b6b` | error text and the error box's border |
+| border | `#3d3577` | the dotted rule between rows (decorative) |
+| input | `#7066c0` | control outlines (3:1 or more) |
+| ring | `#4cd4ff` | keyboard focus, links, the pole's insulators |
+| field | `#1f1a47` | the fill of fields and dropdowns |
+| star | `#ffe14d` | a lit active star in a row, the sparkle above a bird |
+| headline, headline-shadow | `#ffe14d`, `#ff5d8f` | the title and its hard offset shadow |
+| stage-1 … stage-5 | `#ff5d8f` `#4dff8f` `#4cd4ff` `#c48bff` `#ff9a3d` | one colour per stage |
+| group-1 … group-4 | `#f1eeff` `#4d6bff` `#c6ff3d` `#ff3b3b` | one colour per working group |
+| pole, pole-lit, pole-shade | `#3d3577`, `#7066c0`, `#241f52` | the pole's body, lit edge and shaded edge |
+| sprite-ink | `#100d22` | the one-pixel outline and the eye of a sprite |
+| sprite-shine | white at 55 % | the highlight cells on a perched bird |
+| shade | black at 35 % | the hard shadow under a lane label, the strip inside a room count |
+| sky-1 … sky-10 | `#100d22` `#16113a` `#221650` `#3a1a5e` `#5c1f68` `#8a2470` `#c43f7d` `#ff5d8f` `#ff7a6a` `#ff9a3d` | the sunset's bands, top to bottom |
+| sun-1 … sun-3, hills | `#ffe14d` `#ffb347` `#ff7a6a`, `#241f52` | the sun's bands and the hills on the horizon |
 
-Cream is never used for an error, and red is never used for an action.
+Rules for the two palettes:
+
+- A stage takes its colour by its place in the call's tally: the first stage listed is `stage-1`.
+  A sixth stage reuses `stage-1`. A stage is never identified by colour alone: its label is printed
+  in its lane and in each of its rooms' names.
+- A working group takes its colour by its place in the roster's groups. White comes first because
+  it is the only one that reads on all five stage colours; blue is weak on violet, lime sits near
+  green, red is weak on pink and orange, so they come later. A fifth group reuses `group-1`. A
+  group is never identified by colour alone: its name is printed in every member's row.
+- Yellow is the title, the main action and the active star. No stage and no group is yellow.
+
+Contrast, as checked (WCAG ratios, on background and on card): foreground 16.7 and 15.3;
+muted-foreground 9.0 and 8.3; primary 14.6 and 13.4; ring 11.0 and 10.1; destructive 6.9 and 6.3;
+input outline 3.9 and 3.6. Stage colours as text on background 6.5 to 14.5, and ink on a stage
+colour the same. Group colours on background: white 16.7, lime 16.1, red 5.4, blue 4.4.
+Muted-foreground on a field 7.7.
 
 ## Typography
 
-One family: **Source Sans 3 Variable** (SIL Open Font License 1.1), bundled in the extension as a
-`woff2` file. No font is loaded from the network.
+Two families, both SIL Open Font License 1.1, bundled as `woff2` files. No font is loaded from the
+network.
 
-| Level | Size | Weight | Used for |
-|---|---|---|---|
-| title | 20 px | 650 | the page name |
-| heading | 14 px | 650 | section headings, stage and room names |
-| body | 14 px | 400 | everything else; controls at 600 |
+- **VT323** for everything people read: names, buttons, counts, hints. It is a bitmap terminal
+  face, so it sits larger than a sans: body 20 px, small 17 px. The Tailwind scale is reset so
+  `text-sm` and `text-base` are 20 px and `text-xs` is 17 px.
+- **Silkscreen** for headings only, never running text.
 
-Three levels, carried by size and weight. Figures are tabular wherever they line up in a column.
-Sentence case everywhere; no all-caps labels.
+| Level | Face and size | Used for |
+|---|---|---|
+| title | Silkscreen 700, 25 px | the page name, yellow with a 3 px pink hard shadow |
+| room | Silkscreen 15 px | a room's name on its wire, in its stage colour |
+| heading | Silkscreen 13 px | section headings, muted |
+| lane | Silkscreen 12 px | a stage's label in its lane, in its stage colour |
+| tag | Silkscreen 9 px | a flock's room letter and count (`A4`), in its stage colour |
+| body | VT323 20 px | everything else |
+| count | VT323 18 px | the answer count, a lane's total, a room count |
+| small | VT323 17 px | group names, `Last: …`, stage beside a name, chat text |
+
+VT323 has one weight, so emphasis is carried by face, size and colour, never by bold. Silkscreen
+draws capitals only; no VT323 text is set in all-caps. Figures are tabular wherever they line up.
 
 ## Layout
 
-- One column that fills the width it is given; 12 px page padding.
+- One column that fills the width it is given. The picture is anchored to both edges: the pole and
+  the labels to the left, the flocks and the perched birds to the right. A wider panel only
+  lengthens the sky and the wires.
+- **Header (the scene):** the title and the answer count on one line, 14 px from the top. Lanes
+  start 84 px down, one per stage, 42 px high (80 px when a stage has more than three rooms, which
+  then fly in two rows). 44 px of horizon and ground follow the last lane.
+- **Pole:** 8 px wide, 14 px from the left edge, from the first lane to the last room. Everything
+  in the room list starts 32 px from the left edge, clear of the pole.
+- **Room:** a 66 px wire block (name and count at the top left, birds at the right, standing on
+  the wire), then its rows.
 - Every list row is one line, 32 px high, on one grid: the name first and flexible, then fixed
-  columns at the trailing edge (28 px per icon, 112 px for a stage dropdown).
-- Groups are separated by space first: 20 px between sections, 4 px inside one.
-- The tally is a three-column grid: stage, count (right-aligned), rooms.
+  columns at the trailing edge (28 px per icon, 112 px for a stage dropdown). Rows are parted by a
+  dotted 2 px rule.
+- After the rooms: the Mix checkbox and Re-split and Fill, then "Working groups split by stage",
+  then the other sections. Sections below the room list have 12 px page padding and 16 px between
+  them.
+- An alert sits between the header and the rooms as an opaque box; the pole passes behind it.
+- **Roster page:** the same cabinet with no pole and no birds. Its title sits on a short strip of
+  the same sunset (sky, sun and hills) across the top of the page.
 
 ## Elevation & Depth
 
-Flat. No shadows. Depth comes from the room panels sitting one step lighter than the page, with
-their sheen and a hairline outline. Open dropdowns sit on `popover` with a hairline.
+Flat, like a screen: no drop shadows, no glows. Depth comes from the surface ladder (background,
+card, popover). The exceptions are hard, unblurred offsets: the 4 px base strip inside the primary
+and outline buttons, the 3 px strip inside a room count, the title's 3 px shadow and the 2 px shadow
+under a lane label.
 
 ## Shapes
 
-- 8 px on controls, 10 px on room panels, full pills for counts and badges.
-- In the tally, a student is a 6.4 px dot, an active student a 10 px star, and a working group a
-  line tying its students.
+- The radius is 0 everywhere. Nothing is rounded.
+- Sprites are drawn on a pixel grid, rendered crisp: a flying bird is 12 by 8 cells at 2 px with a
+  one-cell ink outline; a perched bird is 12 by 10 cells at 2.5 px with no outline; the sparkle is
+  5 by 5 cells.
+- The sky is 4 px squares in ten bands, dithered in a checker where two bands meet. The wires and
+  the pole are drawn in 2 and 4 px steps.
+- Icons are the stack's line icons with square caps and mitred joins.
 
 ## Components
 
-- **Button, primary:** cream fill, ink text, weight 700. One per state.
-- **Button, outline:** transparent, a cream hairline at 30 %; hover adds cream at 9 %.
-- **Icon button:** 28 px, muted until hovered or pressed; its label is its tooltip and its
-  accessible name.
-- **Room panel:** `card` under a diagonal sheen, hairline outline, 10 px corners. The sheen's
-  direction alternates over three rooms, so a list of rooms shifts like plumage.
-- **Room count:** a cream pill with the size, a star per active student and a diamond per working
-  group.
-- **Room cluster (tally):** one mark per student in two packed rows.
-- **Badge:** violet tint pill for `new` and `?`; outline pill for a stage tag.
-- **Field and dropdown:** `#101216` fill, cream hairline at 22 %, no shadow.
-- **Alert:** `card` with a hairline; an error uses `destructive` for its text and border.
-- **Link:** cream text, green underline.
+- **Title:** Silkscreen in `headline` with a 3 px hard offset shadow in `headline-shadow`.
+- **Scene:** sky, stars, a half sun on the horizon at the right, hills, then ground in
+  `background`. It is one canvas that reads its colours from tokens.
+- **Lane:** on the left, a label on `background` with the stage's name in its colour and its total
+  in foreground. On the right, the stage's rooms as flocks, the first room rightmost.
+- **Flock:** one flying bird per student: a leader, two behind, then the rest. A tag with the
+  room's letter and count trails it. A lone student's lane carries their line and the two choices
+  as icon buttons in its label; their bird flies alone, or in the room they join. Flocks never pass
+  under a lane's label: the lane takes more rows instead.
+- **Flying bird:** body in the stage's colour; wings and back in the working group's colour when
+  the student is in one. Two frames, wings up and down.
+- **Sparkle:** a yellow pixel star with an ink outline, above an active student's bird, in the
+  tally and on the wires.
+- **Wire:** a 2 px line in the stage's colour from the pole to the right edge, sagging 4 px, on a
+  4 px insulator stub. Under two or more members of one working group it is 4 px thick in the
+  group's colour.
+- **Perched bird:** one per student, from the right, 32 px apart (closer, down to 10 px, when a room would not fit), in the stage's colour. A member
+  of a working group wears a leg ring in the group's colour; members of one group in a room sit
+  24 px apart. The birds stand in the order of the rows beneath them.
+- **Room count:** a square pill in the room's stage colour with ink text: the size, a star per
+  active student and a filled ring per working group with two or more members there.
+- **Ring:** a 10 px hollow square in a group's colour, before the group's name in a row.
+- **Button, primary:** `primary` fill, ink text, a 4 px `primary-base` strip along the bottom.
+  One per state.
+- **Button, outline:** `secondary` fill, a 2 px `input` outline, a 4 px `secondary-base` strip.
+- **Icon button:** 28 px, muted until hovered or pressed; hover fills with `accent`. Its label is
+  its tooltip and its accessible name.
+- **Badge:** square; `secondary` for `new` and `?`; a 1 px `input` outline for a stage tag.
+- **Field, dropdown and checkbox:** `field` fill (the checkbox has none), a 2 px `input` outline.
+- **Alert:** `card` with a 2 px `input` outline; an error uses `destructive` for text and outline.
+- **Focus ring:** 3 px in `ring` around a control.
+- **Link:** `ring` text, underlined.
 
 ## Do's and Don'ts
 
 Do:
 
-- Use a gradient as decoration in exactly two places: the sheen on a room panel and the glow at
-  the top of the page. *(The kit's checklist lists decorative gradients as a machine-made tell;
-  here it is chosen: it is the plumage.)*
-- Put each room in its own panel. A panel never sits inside another panel.
-- Keep the star yellow and nothing else yellow.
-- Keep cream for the one main action and for counts.
-- Keep text flat: one colour per level, no gradient text, no glow on text.
+- Draw exactly one bird per student, in the tally and on the wires.
+- Use monospace and pixel type everywhere. *(The kit's checklist lists monospace body type as a
+  machine-made tell; here it is chosen: it is the cabinet.)*
+- Give the title its hard pink shadow. *(Chosen too: a hard offset, never a blur or a glow.)*
+- Animate the flocks: two-frame flapping and a 2 px drift per room. *(Decorative motion, chosen:
+  it is the murmuration. It stops under reduced motion.)*
+- Keep the scene's colours in bands and checker dither. *(It is the one place a colour ramp is
+  decoration.)*
+- Print the stage's label and the group's name wherever their colour is used.
+- Keep a sprite's outline in the tally, so every stage colour reads on every band of the sky.
 
 Don't:
 
-- Don't add a second accent colour. Green and violet exist only in the sheen, the focus ring and
-  the link underline.
-- Don't put a sheen on a row, a button, a field or a table.
-- Don't use a shadow or a glow for depth.
-- Don't use monospace type.
-- Don't decorate the page with birds, feathers or speckle textures. The students are the speckles.
+- Don't add a bird, cloud or other sprite that stands for nothing.
+- Don't round a corner, blur a shadow or add a glow.
+- Don't use a smooth gradient anywhere, the scene included.
+- Don't use yellow for a stage or a working group.
+- Don't set running text in Silkscreen, or anything in bold VT323.
+- Don't put a card around a room: the wire is the room's frame.
+- Don't scale a sprite to a fractional pixel size other than the two given.
 
 ## Data display
 
-- One value per cell. A room's make-up is a cluster or a count pill, never a sentence.
+- One value per cell. A room's make-up is a flock, a wire of birds or a count pill, never a sentence.
 - Counts are right-aligned with tabular figures.
 - Stages are shown by their label (`S02 DS`), never their code (`S02DS`).
 - Zero is shown, muted. Unknown is a muted dash with an accessible label, never `0` or blank.
@@ -211,47 +335,60 @@ Don't:
 
 ## Motion
 
-- None for decoration. The sheen does not move.
+- The flocks flap between two frames about three times a second, each bird a little out of step,
+  and each room's flock drifts by 2 px as one. Nothing else moves for decoration.
 - Hover and press change colour only, in under 150 ms.
 - A dropdown opens with the stack's default fade, under 200 ms; nothing shifts the layout.
-- With `prefers-reduced-motion`, transitions are removed.
+- With `prefers-reduced-motion`, the flocks hold one frame and transitions are removed.
 
 ## Dark mode
 
 The extension is dark only: nothing switches a light theme on. Each role still has a light value,
-so one can be added later without redesigning.
+taken from the standup tracker's light cabinet, so one can be added later without redesigning.
+The scene is a sunset in both.
 
 | Role | Dark (in use) | Light (recorded, not in use) |
 |---|---|---|
-| background | `#0d0f12` | `#f7f2e4` |
-| foreground | `#f1ead8` | `#14161a` |
-| card | `#15181d` | `#fffdf6` |
-| popover | `#181b21` | `#fffdf6` |
-| primary | `#f4ecd6` | `#14161a` |
-| primary-foreground | `#14161a` | `#f4ecd6` |
-| secondary | `#2a2740` | `#e6defc` |
-| secondary-foreground | `#e6dcff` | `#3a2a7a` |
-| muted | `#1a1d23` | `#efe9d8` |
-| muted-foreground | `#aaa694` | `#5f5b4e` |
-| accent | `#1c2a29` | `#dff1ea` |
-| destructive | `#ff9580` | `#b3321c` |
-| border | `#2a2d33` | `#ddd6c2` |
-| input | `#4c4f55` | `#a8a290` |
-| ring | `#58cfae` | `#1f8f74` |
-| field | `#101216` | `#fffdf6` |
-| star | `#f6c544` | `#a96f00` |
-| sheen-green | `#40be9c` | `#40be9c` |
-| sheen-violet | `#8468ff` | `#8468ff` |
-| line | `#f4ecd6` at 14 % | `#14161a` at 14 % |
+| background | `#100d22` | `#f3f0ff` |
+| foreground | `#f1eeff` | `#1a1640` |
+| card | `#18143a` | `#ffffff` |
+| popover | `#1f1a47` | `#ffffff` |
+| primary | `#ffe14d` | `#d0216a` |
+| primary-foreground | `#100d22` | `#ffffff` |
+| primary-base | `#c9a800` | `#9c1850` |
+| secondary | `#2a2458` | `#e9e4ff` |
+| secondary-foreground | `#f1eeff` | `#1a1640` |
+| secondary-base | `#1a1640` | `#d6cff5` |
+| muted | `#1f1a47` | `#e9e4ff` |
+| muted-foreground | `#b4addc` | `#575080` |
+| accent | `#262054` | `#ebe6ff` |
+| destructive | `#ff6b6b` | `#c4202f` |
+| border | `#3d3577` | `#d6cff5` |
+| input | `#7066c0` | `#7a70b8` |
+| ring | `#4cd4ff` | `#0a6fa0` |
+| field | `#1f1a47` | `#ffffff` |
+| line | `#3d3577` | `#d6cff5` |
+| star | `#ffe14d` | `#8a6400` |
+| headline | `#ffe14d` | `#1a1640` |
+| headline-shadow | `#ff5d8f` | `#ffd84d` |
+| stage-1 … stage-5 | `#ff5d8f` `#4dff8f` `#4cd4ff` `#c48bff` `#ff9a3d` | `#c81e5a` `#0f7a3e` `#0a6fa0` `#7136c8` `#a14700` |
+| group-1 … group-4 | `#f1eeff` `#4d6bff` `#c6ff3d` `#ff3b3b` | `#1a1640` `#2a3fd0` `#5a7a00` `#c4202f` |
+| pole, pole-lit, pole-shade | `#3d3577` `#7066c0` `#241f52` | `#7a70b8` `#a8a0dc` `#575080` |
+| sprite-ink | `#100d22` | `#100d22` |
+| sprite-shine, shade | white at 55 %, black at 35 % | the same |
+| sky, sun, hills | as above | as above |
+
+The light values are recorded, not checked for contrast.
 
 ## Chart colours
 
-The extension has no chart. If one is added, its series take, in order: `#58cfae`, `#b6a1ff`,
-`#f6c544`, `#ff9580`, `#aaa694`, read from tokens at run time.
+The extension has no chart. If one is added, its series take the stage colours in order, then
+`muted-foreground`, read from tokens at run time.
 
 ---
 
-References: the look is this project's own, drawn from its name (a starling's plumage); it follows
-no kit genre and no library reference. Looks tried and dropped on the way: Amsterdam Tech's palette
-as read from amsterdam.tech on 2026-11-22, the kit's genres Synthwave and Glassmorphism, and others
-of the sessions' own.
+References: the standup tracker's cabinet (`~/Work/ATech/standup-tracker/DESIGN.md`, the owner's
+own project, as read on 2026-12-03) for the palette, the two faces, the square shapes and the
+cabinet buttons; the scene, the pole, the wires and the flocks are this project's own, settled over
+nine rounds of mockups and rendered on the Split screen on 2026-12-03. It follows no kit genre and
+no library reference. The look before this one was "Starling plumage" (2026-11-22).
