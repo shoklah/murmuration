@@ -132,6 +132,8 @@
     --sun-3: #ff7a6a;
     --hills: #241f52;
     --sprite-ink: #100d22;
+    --sprite-shine: rgb(255 255 255 / 0.55);
+    --shade: rgb(0 0 0 / 0.35);
     --chart-1: #4cd4ff;
     --chart-2: #ff5d8f;
     --chart-3: #4dff8f;

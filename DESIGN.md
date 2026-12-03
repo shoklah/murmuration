@@ -43,11 +43,18 @@ colors:
   pole-lit: "#7066c0"
   pole-shade: "#241f52"
   sprite-ink: "#100d22"
+  sprite-shine: "#ffffff8c"
+  shade: "#00000059"
   hills: "#241f52"
 typography:
   body:
     fontFamily: VT323
     fontSize: 20px
+    fontWeight: 400
+    lineHeight: 1.15
+  count:
+    fontFamily: VT323
+    fontSize: 18px
     fontWeight: 400
     lineHeight: 1.15
   small:
@@ -163,6 +170,8 @@ The tally and the wires may say the same thing; they only look different.
 | group-1 … group-4 | `#f1eeff` `#4d6bff` `#c6ff3d` `#ff3b3b` | one colour per working group |
 | pole, pole-lit, pole-shade | `#3d3577`, `#7066c0`, `#241f52` | the pole's body, lit edge and shaded edge |
 | sprite-ink | `#100d22` | the one-pixel outline and the eye of a sprite |
+| sprite-shine | white at 55 % | the highlight cells on a perched bird |
+| shade | black at 35 % | the hard shadow under a lane label, the strip inside a room count |
 | sky-1 … sky-10 | `#100d22` `#16113a` `#221650` `#3a1a5e` `#5c1f68` `#8a2470` `#c43f7d` `#ff5d8f` `#ff7a6a` `#ff9a3d` | the sunset's bands, top to bottom |
 | sun-1 … sun-3, hills | `#ffe14d` `#ffb347` `#ff7a6a`, `#241f52` | the sun's bands and the hills on the horizon |
 
@@ -201,6 +210,7 @@ network.
 | lane | Silkscreen 12 px | a stage's label in its lane, in its stage colour |
 | tag | Silkscreen 9 px | a flock's room letter and count (`A4`), in its stage colour |
 | body | VT323 20 px | everything else |
+| count | VT323 18 px | the answer count, a lane's total, a room count |
 | small | VT323 17 px | group names, `Last: …`, stage beside a name, chat text |
 
 VT323 has one weight, so emphasis is carried by face, size and colour, never by bold. Silkscreen
@@ -253,8 +263,9 @@ under a lane label.
 - **Lane:** on the left, a label on `background` with the stage's name in its colour and its total
   in foreground. On the right, the stage's rooms as flocks, the first room rightmost.
 - **Flock:** one flying bird per student: a leader, two behind, then the rest. A tag with the
-  room's letter and count trails it. A lone student's lane has no flock: its label carries the
-  line and the two choices as icon buttons.
+  room's letter and count trails it. A lone student's lane carries their line and the two choices
+  as icon buttons in its label; their bird flies alone, or in the room they join. Flocks never pass
+  under a lane's label: the lane takes more rows instead.
 - **Flying bird:** body in the stage's colour; wings and back in the working group's colour when
   the student is in one. Two frames, wings up and down.
 - **Sparkle:** a yellow pixel star with an ink outline, above an active student's bird, in the
@@ -262,7 +273,7 @@ under a lane label.
 - **Wire:** a 2 px line in the stage's colour from the pole to the right edge, sagging 4 px, on a
   4 px insulator stub. Under two or more members of one working group it is 4 px thick in the
   group's colour.
-- **Perched bird:** one per student, from the right, 32 px apart, in the stage's colour. A member
+- **Perched bird:** one per student, from the right, 32 px apart (closer, down to 10 px, when a room would not fit), in the stage's colour. A member
   of a working group wears a leg ring in the group's colour; members of one group in a room sit
   24 px apart. The birds stand in the order of the rows beneath them.
 - **Room count:** a square pill in the room's stage colour with ink text: the size, a star per
@@ -364,6 +375,7 @@ The scene is a sunset in both.
 | group-1 … group-4 | `#f1eeff` `#4d6bff` `#c6ff3d` `#ff3b3b` | `#1a1640` `#2a3fd0` `#5a7a00` `#c4202f` |
 | pole, pole-lit, pole-shade | `#3d3577` `#7066c0` `#241f52` | `#7a70b8` `#a8a0dc` `#575080` |
 | sprite-ink | `#100d22` | `#100d22` |
+| sprite-shine, shade | white at 55 %, black at 35 % | the same |
 | sky, sun, hills | as above | as above |
 
 The light values are recorded, not checked for contrast.
