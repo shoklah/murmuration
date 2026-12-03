@@ -5,6 +5,7 @@ import { createGroup, deleteGroup } from '@/logic/roster.js';
 import { timeline, historyToCsv, exportBackup, parseBackup } from '@/logic/history.js';
 import { TRACKS, trackLabel, stageLabel } from '@/logic/stages.js';
 import { ActiveToggle } from '@/components/ActiveToggle';
+import { Scene } from '@/components/Scene';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -116,7 +117,7 @@ function StudentsSection({ roster, history, act }: { roster: Roster; history: Se
   const groupOptions = Object.entries(roster.groups).map(([id, g]): [string, string] => [id, g.name]);
   return (
     <section className="space-y-2">
-      <h2 className="font-strong">Students</h2>
+      <h2 className="font-heading text-heading text-muted-foreground">Students</h2>
       {/* The named region scrolls, not the Table's own container: the minimum width sits between them. */}
       <div
         className="overflow-x-auto rounded-md border scroll-shadow-x"
@@ -167,7 +168,7 @@ function GroupsSection({ roster, act }: { roster: Roster; act: Act }) {
 
   return (
     <section className="space-y-2">
-      <h2 className="font-strong">Working groups</h2>
+      <h2 className="font-heading text-heading text-muted-foreground">Working groups</h2>
       {groups.length === 0 ? (
         <p className="text-muted-foreground">No working groups yet.</p>
       ) : (
@@ -215,7 +216,7 @@ function OwnerNamesSection({ roster, act }: { roster: Roster; act: Act }) {
   const text = roster.ownerNames.join('\n');
   return (
     <section className="space-y-2">
-      <h2 id="owner-names-heading" className="font-strong">Your Meet names</h2>
+      <h2 id="owner-names-heading" className="font-heading text-heading text-muted-foreground">Your Meet names</h2>
       <p className="text-muted-foreground">One name per line. Messages from these names never count as a student's.</p>
       <Textarea
         key={text}
@@ -264,7 +265,7 @@ function BackupSection({ data, onImport }: { data: Data; onImport: (data: Data) 
 
   return (
     <section className="space-y-2">
-      <h2 className="font-strong">Backup</h2>
+      <h2 className="font-heading text-heading text-muted-foreground">Backup</h2>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
@@ -308,8 +309,8 @@ export function RosterPage({ store }: { store: RosterStore }) {
 
   if (!data) {
     return (
-      <main className="p-4">
-        <h1 className="text-xl font-strong tracking-title">Roster</h1>
+      <main>
+        <Scene title="Roster" meta={null} lanes={[]} />
       </main>
     );
   }
@@ -329,12 +330,14 @@ export function RosterPage({ store }: { store: RosterStore }) {
   };
 
   return (
-    <main className="space-y-6 p-4 text-sm">
-      <h1 className="text-xl font-strong tracking-title">Roster</h1>
-      <StudentsSection roster={roster} history={history} act={act} />
-      <GroupsSection roster={roster} act={act} />
-      <OwnerNamesSection roster={roster} act={act} />
-      <BackupSection data={data} onImport={onImport} />
+    <main className="text-sm">
+      <Scene title="Roster" meta={null} lanes={[]} />
+      <div className="space-y-6 p-4">
+        <StudentsSection roster={roster} history={history} act={act} />
+        <GroupsSection roster={roster} act={act} />
+        <OwnerNamesSection roster={roster} act={act} />
+        <BackupSection data={data} onImport={onImport} />
+      </div>
     </main>
   );
 }
