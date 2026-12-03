@@ -12,6 +12,8 @@
 
 **Reference build (read, never copy wholesale or merge):** `~/Work/ATech/mmg-arcade-direction`, files `src/panel/arcade.tsx`, `src/panel/Panel.tsx`, `src/components/ui/*`, `src/panel/demo.js`. It holds the sprite grids, the sky, sun and hills drawing and the class changes the owner approved. It also holds colour literals and arbitrary sizes, which this plan replaces with tokens.
 
+**Beyond the spec (the owner rules on it at plan approval):** the spec asks for the usual-size call in stories only. Task 4 also adds the page mode `?fake&call=usual` and its screen, because the ui kit's checks run on page URLs and the approved captures show the usual call. If the owner says no, Task 4 drops the `main.tsx` change, the sixth screen and the convention line, and compares in the `UsualSplit` story.
+
 ## Global Constraints
 
 - No change to `src/logic/`, `src/meet/`, `src/store.js`, `src/background.js`, `manifest.json`, or to what `src/panel/controller.js` publishes or does.
@@ -32,7 +34,7 @@
 2. A stage whose flocks do not fit beside its label at 360 px: flocks wrap to more rows and never sit under the label. (Task 1 tests `layoutScene wraps…` and `…keeps a flock that fits nowhere`.)
 3. A group named `__proto__` or `constructor`, and a member off the roster who has a group name: colours come from a `Map`, the off-roster member gets no group colour. (Task 4 test `lookOf is safe with hostile group names`.)
 4. A sixth stage and a fifth group: colours reuse the first, and the printed labels still tell them apart. (Task 4 test `lookOf reuses colours in order`.)
-5. A hidden tab or reduced motion: the drawing loop does not run. (Task 3 test `frames stops…`; Task 3 step 6 check.)
+5. Reduced motion or a hidden tab: the drawing loop does not run. Reduced motion draws one frame (Task 3 test `frames stops…`; Task 3 step 6 check); every later frame is asked for through `requestAnimationFrame`, which Chrome does not fire in a hidden document.
 
 ---
 
@@ -209,26 +211,27 @@ git commit -m "feat: sprite grids and the picture's geometry"
 - Create: `src/components/Sprite.tsx`, `Sprite.stories.tsx`, `Ring.tsx`, `Ring.stories.tsx`, `Wire.tsx`, `Wire.stories.tsx`
 
 **Interfaces:**
-- Consumes (Task 1): `PERCH`, `SPARK`, `cells`, `outline` from `@/panel/sprites.js`; `perchXs`, `wireY`, `POLE_GUTTER`, `WIRE_HEIGHT` from `@/panel/picture.js`.
+- Consumes (Task 1): `PERCH`, `SPARK`, `cells` from `@/panel/sprites.js`; `perchXs`, `wireY`, `POLE_GUTTER`, `WIRE_HEIGHT` from `@/panel/picture.js`.
 - Produces:
   - Type tokens as Tailwind utilities: `text-title` (25 px), `text-count` (18 px), `text-room` (15 px), `text-heading` (13 px), `text-lane` (12 px), `text-tag` (9 px), each with line-height 1.15, beside the existing `text-xs` (17 px) and `text-sm` (20 px).
-  - Colour utilities for every `:root` token that has none yet: `sprite-ink`, `sprite-shine`, `shade`, `hills` (so `fill-sprite-ink`, `bg-shade` and the like exist).
+  - Colour utilities `sprite-ink` and `sprite-shine` (so `fill-sprite-ink` and `fill-sprite-shine` exist). `--shade` and `--hills` get none: they are read as `var(--shade)` in the shadow tokens and by the canvas.
   - Shadow tokens: `shadow-base-primary` (`inset 0 -4px 0 var(--primary-base)`), `shadow-base-secondary` (`inset 0 -4px 0 var(--secondary-base)`), `shadow-base-count` (`inset 0 -3px 0 var(--shade)`), `shadow-label` (`2px 2px 0 var(--shade)`).
   - Utilities: `title-shadow` (`text-shadow: 3px 3px 0 var(--headline-shadow)`), `row-dots` (the reference's dotted 2 px rule in `--border` above every row but the first), and a base rule giving `svg.lucide` square caps and mitred joins.
   - `export type Bird = { key: string; active: boolean; group: string | null }` from `@/components/Sprite` (`group`: a CSS colour, or null).
-  - `<Sprite grid px body group? outline? className? style? />`: one sprite as an `aria-hidden` SVG with crisp edges; `body` and `group` are CSS colours; `shine`, `ink` and `star` cells use the tokens' fill utilities.
+  - `<Sprite grid px body group? className? style? />`: one sprite as an `aria-hidden` SVG with crisp edges; `body` and `group` are CSS colours; `shine`, `ink` and `star` cells use the tokens' fill utilities.
   - `<Sparkle px className? style? />`: the `SPARK` sprite.
   - `<Ring color solid? />`: `aria-hidden`; hollow 10 px square with a 3 px border in `color`, or with `solid` a 9 px square filled with `color` inside a 2 px `background` border.
+  - `useWidth(ref)` → `number`, exported from `@/components/Wire`: an element's width, kept up to date by a `ResizeObserver`, 360 until measured (the reference's `useWidth` in `arcade.tsx`).
   - `<Wire color birds ties label />` with `birds: Bird[]`, `ties: boolean`, `label: ReactNode`: the 66 px wire block of the spec's room list.
 
 - [ ] **Step 1: Add the tokens and utilities to `src/index.css`** as listed under Produces. Name them exactly so.
 
 - [ ] **Step 2: Restyle the base components** to `DESIGN.md`'s Components section, taking the reference's class changes as the model and replacing its arbitrary shadows with the shadow tokens: buttons (primary and outline with their base strips and 4 px of bottom padding, ghost hovering `accent`, no font weight), badge (no weight, `input` outline), checkbox, input, textarea and select (2 px `input` outline, `field` fill, select popover ringed in `input`), alert (`card`, 2 px `input` outline), label (no weight), `StageSelect` and `ActiveToggle` (hover `accent`). After this step `grep -rn "primary/\|font-semibold\|font-bold\|font-medium" src/components` prints nothing.
 
-- [ ] **Step 3: Write `Sprite.tsx`, `Ring.tsx` and their stories.** Sprite stories: a perched bird, a perched bird with a group colour, a flying frame with outline and group colour, the sparkle; each on `stage-1`. Ring stories: hollow and solid in each of the four group colours.
+- [ ] **Step 3: Write `Sprite.tsx`, `Ring.tsx` and their stories.** Sprite stories: a perched bird, a perched bird with a group colour, the sparkle; each on `stage-1`. Ring stories: hollow and solid in each of the four group colours.
 
 - [ ] **Step 4: Write `Wire.tsx` and its stories.**
-  - Measures its own width (a `ResizeObserver`, starting from 360) and draws: the wire as 4 px wide, 2 px high steps from x 22 to the right edge at `wireY`; a 20 by 4 px insulator stub at x 4, y 54, in `pole-lit`; under each run of tied birds (`ties` and consecutive birds with the same non-null `group`) a 4 px high stretch in the group's colour from the run's first `x - 14` to its last `x + 18`, at the first bird's `wireY`.
+  - Measures its own width with `useWidth` and draws: the wire as 4 px wide, 2 px high steps from x 22 to the right edge at `wireY`; a 20 by 4 px insulator stub at x 4, y 54, in `pole-lit`; under each run of tied birds (`ties` and consecutive birds with the same non-null `group`) a 4 px high stretch in the group's colour from the run's first `x - 14` to its last `x + 18`, at the first bird's `wireY`.
   - Birds: `perchXs(tied, width)`; each a `Sprite` of `PERCH` at 2.5 px in `color`, grid at `x - 14`, standing on `wireY(x) - 24`; later birds in front; a `Sparkle` above an active one at the reference's offset.
   - `label` sits at the top left, 32 px in, 6 px down, and may not pass the first bird: its box ends 8 px before the first bird's `x - 14`, and its content truncates.
   - Everything drawn is `aria-hidden`; `label` is the only accessible content.
@@ -257,12 +260,12 @@ git commit -m "feat: cabinet styling for the base components, and Sprite, Ring a
 - Create: `src/components/Scene.tsx`, `src/components/Scene.stories.tsx`
 
 **Interfaces:**
-- Consumes (Task 1): `FLY_UP`, `FLY_DOWN`, `SPARK`, `cells`, `outline`; `layoutScene`, `LANES_TOP`. (Task 2): the type, colour and shadow tokens, `title-shadow`, and `type Bird` from `@/components/Sprite`.
+- Consumes (Task 1): `FLY_UP`, `FLY_DOWN`, `SPARK`, `cells`, `outline`; `layoutScene`, `LANES_TOP`. (Task 2): the type, colour and shadow tokens, `title-shadow`, `type Bird` from `@/components/Sprite`, and `useWidth` from `@/components/Wire`.
 - Produces, from `src/panel/scene-draw.js`:
   - `PALETTE_TOKENS`: `string[]`, the custom property names the scene reads: `--sky-1` … `--sky-10`, `--sun-1` … `--sun-3`, `--hills`, `--background`, `--border`, `--muted-foreground`, `--star`, `--sprite-ink`.
   - `drawBackdrop(ctx, { width, height, palette })`: sky, stars, sun, hills and ground, as the reference draws them, the sun centred 60 px from the right edge.
   - `drawBirds(ctx, { birds, palette, t })` where `birds` is `{ x, y, body, group, active, phase, room }[]` (`body`, `group` already resolved colours): each bird with its ink outline, wings up or down by `t` and `phase`, the reference's 2 px drift per `room`, and the sparkle above an active one.
-  - `frames(draw, { still, hidden, onVisibility, schedule })` → `stop()`: calls `draw(t)` once, then about 30 times a second while not `still` and not hidden. Its last argument injects the timer and the visibility source so the test needs no DOM; `Scene` passes the real ones.
+  - `frames(draw, { still, schedule })` → `stop()`: calls `draw(t)` once, then about 30 times a second unless `still`. `schedule(fn)` asks for the next frame and returns its cancel, so the test needs no DOM; `Scene` passes the reference's 33 ms timeout followed by `requestAnimationFrame`, which Chrome does not fire in a hidden document.
 - Produces: `<Scene title meta lanes />` from `@/components/Scene`, with
   `export type Lane = { key: string; label: string; count: number; color: string; line: string; flocks: { letter: string; birds: Bird[] }[]; extra?: ReactNode }`.
 
@@ -303,12 +306,9 @@ test('a bird without a group has wings in its body colour', () => {
   assert.deepEqual(new Set(ctx.used.map(r => r.fill)), new Set(['#aa0000', palette['--sprite-ink']]));
 });
 
-test('frames stops when still, when hidden, and when stopped', () => {
-  let queued = null, hiddenNow = false, visibility = null, draws = 0;
-  const opts = still => ({
-    still, hidden: () => hiddenNow, onVisibility: fn => { visibility = fn; return () => { visibility = null; }; },
-    schedule: fn => { queued = fn; return () => { queued = null; }; },
-  });
+test('frames stops when still and when stopped', () => {
+  let queued = null, draws = 0;
+  const opts = still => ({ still, schedule: fn => { queued = fn; return () => { queued = null; }; } });
   frames(() => { draws++; }, opts(true));
   assert.equal(draws, 1);
   assert.equal(queued, null);
@@ -317,9 +317,8 @@ test('frames stops when still, when hidden, and when stopped', () => {
   const stop = frames(() => { draws++; }, opts(false));
   assert.equal(draws, 1);
   queued(); assert.equal(draws, 2);
-  hiddenNow = true; visibility(); assert.equal(queued, null);
-  hiddenNow = false; visibility(); assert.notEqual(queued, null);
-  stop(); assert.equal(queued, null); assert.equal(visibility, null);
+  assert.notEqual(queued, null);
+  stop(); assert.equal(queued, null);
 });
 ```
 
@@ -336,8 +335,8 @@ Run: `node --test test/scene-draw.test.js`
 Expected: PASS.
 
 - [ ] **Step 5: Write `Scene.tsx`**
-  - A `<header>` whose height is `layoutScene(…).height`. It measures its width (`ResizeObserver`, 360 until measured) and each lane label's width (refs, read in a layout effect; 150 until measured), and lays out again when either changes.
-  - One `<canvas aria-hidden>` covering it, pixelated, sized in CSS pixels. An effect resolves `PALETTE_TOKENS` and each lane's and bird's `var(--…)` colour with `getComputedStyle(document.documentElement)`, then runs `frames` with `still` from `matchMedia('(prefers-reduced-motion: reduce)')`, `hidden` from `document.hidden`, `onVisibility` on `visibilitychange`, and returns `stop` as its cleanup.
+  - A `<header>` whose height is `layoutScene(…).height`. It measures its width with `useWidth` and each lane label's width (refs, read in a layout effect; 150 until measured), and lays out again when either changes.
+  - One `<canvas aria-hidden>` covering it, pixelated, sized in CSS pixels. An effect resolves `PALETTE_TOKENS` and each lane's and bird's `var(--…)` colour with `getComputedStyle(document.documentElement)`, then runs `frames` with `still` from `matchMedia('(prefers-reduced-motion: reduce)')` and `schedule` as a 33 ms timeout followed by `requestAnimationFrame` (its cancel clears both), and returns `stop` as its cleanup.
   - The title: an `<h1>` in `font-heading text-title font-bold tracking-title text-headline title-shadow`, 14 px from the top and sides; `meta` on its line at the right in `text-count text-muted-foreground`.
   - Lanes as a `<ul>`; each `<li>` holds a visually hidden span with `lane.line`, the label (absolute, 32 px from the left, vertically centred on the lane, `bg-background shadow-label`, `aria-hidden` on the stage name and count since `line` says them; `extra` stays exposed), and the tags (`aria-hidden`, `font-heading text-tag`, in `lane.color`). The label's maximum width leaves 100 px at the right, so a flock of one and its tag always fit; its content truncates.
   - With no lane it is the short scene.
@@ -519,7 +518,7 @@ git commit -m "feat: the panel as a scene, a pole and rooms on wires"
 
 - [ ] **Step 1: The page.** Both `<h1>Roster</h1>` (loaded and loading) become `<Scene title="Roster" meta={null} lanes={[]} />` across the full width, with the page's 16 px padding moved to the content under it. Section headings take `font-heading text-heading text-muted-foreground`. The table's region, border and `scroll-shadow-x` are untouched. No ring is added.
 
-- [ ] **Step 2: Leftovers.** Remove from `src/index.css` what nothing uses any more: check each of `--font-weight-strong`, `--tracking-title`, `--line`, `--field`, the `--sidebar-*` block's users, and the `font-strong`, `border-line` class names with `grep -rn` over `src` and `.storybook`; delete a token only when its last use is gone, and replace a remaining `font-strong` with nothing (VT323 has one weight). `--tracking-title`, `--field` and `--line` stay if used.
+- [ ] **Step 2: Leftovers.** Remove any `sheen` leftover from `src/index.css`. Drop each remaining `font-strong` class (VT323 has one weight), then delete `--font-weight-strong` once `grep -rn "font-strong" src .storybook` prints nothing. `--tracking-title` stays: `Scene`'s title uses it. No other token is touched.
 
 - [ ] **Step 3: Verify**
 
