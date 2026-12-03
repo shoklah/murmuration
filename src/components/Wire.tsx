@@ -37,7 +37,8 @@ export function Wire({ color, birds, ties, label }: { color: string; birds: Bird
     if (last && last.to === i - 1) last.to = i;
     else runs.push({ from: i - 1, to: i });
   });
-  // The label stops 4 px before the first bird's sparkle (13 px right of its sprite's left edge).
+  // The label's box stops 4 px before the first bird's sparkle (13 px right of its sprite's left edge);
+  // it does not clip, so a `min-w-0 truncate` name shrinks while a `shrink-0` count stays whole.
   const labelEnd = birds.length ? xs[0] - 5 : width;
   return (
     <div ref={box} className="relative" style={{ height: WIRE_HEIGHT }}>
@@ -49,7 +50,7 @@ export function Wire({ color, birds, ties, label }: { color: string; birds: Bird
         ))}
         <rect x={4} y={54} width={20} height={4} className="fill-pole-lit" />
       </svg>
-      <div className="absolute top-1.5 flex items-center gap-2 overflow-hidden" style={{ left: POLE_GUTTER, width: labelEnd - POLE_GUTTER }}>
+      <div className="absolute top-1.5 flex items-center gap-2" style={{ left: POLE_GUTTER, width: labelEnd - POLE_GUTTER }}>
         {label}
       </div>
       {birds.map((b, i) => (

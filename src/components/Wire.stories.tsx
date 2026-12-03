@@ -3,12 +3,12 @@ import { Ring } from './Ring';
 import { Wire } from './Wire';
 
 const label = (
-  <>
+  <h3 className="flex min-w-0 items-center gap-2">
     <span className="min-w-0 truncate font-heading text-room text-stage-1">S01 Arc01 · B</span>
     <span className="flex shrink-0 items-center gap-1 bg-stage-1 px-1 pb-0.5 text-count text-primary-foreground shadow-base-count">
       4<Ring solid color="var(--group-1)" />
     </span>
-  </>
+  </h3>
 );
 
 const meta = {
