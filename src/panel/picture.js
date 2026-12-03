@@ -6,7 +6,7 @@ export const SHORT_HEIGHT = 124;
 export const POLE_GUTTER = 32;
 export const WIRE_HEIGHT = 66;
 
-const UX = 12, UY = 9, LANE_HEIGHT = 42, ROW_STEP = 38, GAP = 32, TIED_GAP = 24;
+const UX = 12, UY = 9, LANE_HEIGHT = 42, ROW_STEP = 38, GAP = 32, TIED_GAP = 24, RIGHT_INSET = 14;
 
 /**
  * A flock's places as [col, row]: a leader, two behind, then the rest, columns going back.
@@ -24,10 +24,11 @@ export function formation(n) {
 
 /**
  * The header's lanes, one per stage, each holding its flocks in rows that wrap
- * before a flock's tag would pass under the lane's label.
+ * before a flock's tag would pass under the lane's label. `labelMax` is the widest the
+ * label may grow: to the first flock's tag less 8 px, which never wraps, or to the right inset.
  * @param {{ flocks: number[], labelWidth: number }[]} lanes  each flock its size
  * @param {number} width
- * @returns {{ height: number, lanes: { top: number, height: number, mid: number, birds: { flock: number, index: number, x: number, y: number }[], tags: { flock: number, x: number, y: number }[] }[] }}
+ * @returns {{ height: number, lanes: { top: number, height: number, mid: number, labelMax: number, birds: { flock: number, index: number, x: number, y: number }[], tags: { flock: number, x: number, y: number }[] }[] }}
  */
 export function layoutScene(lanes, width) {
   let top = LANES_TOP;
@@ -55,7 +56,8 @@ export function layoutScene(lanes, width) {
       places.forEach(([col, r], index) => birds.push({ flock, index, x: leaderX + col * UX, y: rowMid + r * UY - 8 }));
       tags.push({ flock, x: leaderX - depth * UX - 16, y: rowMid - 4 });
     }
-    const lane = { top, height, mid, birds, tags };
+    const labelMax = (tags.length ? tags[0].x - 8 : width - RIGHT_INSET) - POLE_GUTTER;
+    const lane = { top, height, mid, labelMax, birds, tags };
     top += height;
     return lane;
   });

@@ -68,3 +68,8 @@ test('wireY sags four pixels in the middle, in two-pixel steps', () => {
   assert.equal(wireY(360, 360), 56);
   assert.equal(wireY(100, 360) % 2, 0);
 });
+
+test('layoutScene gives each label room up to its first tag less 8 px, or the right inset with no flock', () => {
+  const { lanes } = layoutScene([{ flocks: [1], labelWidth: 90 }, { flocks: [], labelWidth: 90 }, { flocks: [4, 4], labelWidth: 90 }], 360);
+  assert.deepEqual(lanes.map(l => l.labelMax), [360 - 56 - 8 - 32, 360 - 14 - 32, 280 - 8 - 32]);
+});

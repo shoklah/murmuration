@@ -335,6 +335,7 @@ function RoomList({ session, actions, members, locked, look }: Parts) {
           const people = roomPeople(room, members);
           const color = look.stage(room.stage);
           const ties = !session.mixWorkingGroups;
+          const cut = room.name.lastIndexOf(' · ');
           return (
             <li key={room.name} className="pb-2">
               <Wire
@@ -343,7 +344,11 @@ function RoomList({ session, actions, members, locked, look }: Parts) {
                 ties={ties}
                 label={(
                   <h3 className="flex min-w-0 items-center gap-2">
-                    <span className="min-w-0 truncate font-heading text-room" style={{ color }} title={room.name}>{room.name}</span>
+                    {/* The stage part truncates; the letter stays whole. */}
+                    <span className="flex min-w-0 font-heading text-room" style={{ color }} title={room.name}>
+                      <span className="min-w-0 truncate">{room.name.slice(0, cut)}</span>
+                      <span className="shrink-0 whitespace-pre">{room.name.slice(cut)}</span>
+                    </span>
                     <RoomSize people={people} color={color} ties={ties} look={look} />
                   </h3>
                 )}

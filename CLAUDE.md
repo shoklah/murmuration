@@ -13,6 +13,8 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - UI backlog (the kit's audit): `docs/ui-backlog.md`
 - UI backlog fixes spec: `docs/superpowers/specs/2026-11-22-ui-backlog-fixes-design.md`
 - UI backlog fixes plan: `docs/superpowers/plans/2026-11-22-ui-backlog-fixes.md`
+- Arcade look spec: `docs/superpowers/specs/2026-12-03-arcade-look-design.md`
+- Arcade look plan: `docs/superpowers/plans/2026-12-03-arcade-look.md`
 
 ## Commands
 
@@ -86,4 +88,5 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - A stage's colour is its place in `summary.stages`; a group's is its place among the call's groups; both always sit beside a printed label.
 - Sprites and the canvas are hidden from the accessibility tree; a lane's hidden line and the rows carry the same facts.
 - The type tokens (`text-title`, `text-count`, `text-room`, `text-heading`, `text-lane`, `text-tag`) go in literal class strings on plain elements, never through `cn` or a ui component's `className`: `cn` merges them as text colours.
+- Stage and group colours passed to the scene and wires are exact `var(--name)` strings; `Scene` resolves only that form for the canvas.
 - `?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`.

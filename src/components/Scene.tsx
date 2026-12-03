@@ -5,7 +5,7 @@ import { drawBackdrop, drawBirds, frames, PALETTE_TOKENS } from '@/panel/scene-d
 import type { Bird } from '@/components/Sprite';
 import { useWidth } from '@/components/Wire';
 
-/** A stage's lane: `color` a CSS colour, `line` what a screen reader hears for it, `extra` more of the label (a lone student's line and buttons). */
+/** A stage's lane: `color` a CSS colour, `line` what a screen reader hears for it, `extra` more of the label (a lone student's line and buttons), which shrinks itself (`min-w-0 truncate`) because the label does not clip. */
 export type Lane = { key: string; label: string; count: number; color: string; line: string; flocks: { letter: string; birds: Bird[] }[]; extra?: ReactNode };
 
 const LABEL_WIDTH = 150;
@@ -87,10 +87,10 @@ export function Scene({ title, meta, lanes }: { title: string; meta: ReactNode; 
           {lanes.map((lane, i) => (
             <li key={lane.key}>
               <span className="sr-only">{lane.line}</span>
-              {/* The label leaves 100 px at the right, room for a flock of one and its tag. */}
+              {/* The label grows up to its first flock's tag less 8 px, or to the right inset. */}
               <span ref={el => { labels.current[i] = el; }}
-                className="absolute flex max-w-[calc(100%-132px)] -translate-y-1/2 items-center gap-2 bg-background pr-1.5 pl-1 whitespace-nowrap shadow-label"
-                style={{ left: POLE_GUTTER, top: layout.lanes[i].mid }}>
+                className="absolute flex -translate-y-1/2 items-center gap-2 bg-background pr-1.5 pl-1 whitespace-nowrap shadow-label"
+                style={{ left: POLE_GUTTER, top: layout.lanes[i].mid, maxWidth: layout.lanes[i].labelMax }}>
                 <span aria-hidden className="shrink-0 font-heading text-lane" style={{ color: lane.color }}>{lane.label}</span>
                 <span aria-hidden className="shrink-0 text-count tabular-nums">{lane.count}</span>
                 {lane.extra}
