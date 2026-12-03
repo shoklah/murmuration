@@ -70,7 +70,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - The panel's behaviour lives in `src/panel/controller.js`; components read its view and call its functions, and keep no session state.
 - A page's sections used once are functions inside the page's `.tsx`; an empty section renders nothing unless the spec gives it an empty-state line.
 - A page's `main.tsx` creates its controller or store outside React and renders the page inside `<StrictMode>`; the panel subscribes one `draw` to the controller.
-- Panel stories build each fixed view with a `loaders` function from `fakeAt(at)` and `panelView`, changing state only through `src/logic/` functions before the call.
+- Panel stories build each fixed view with a `loaders` function from `fakeAt(at, call)` and `panelView`, changing state only through `src/logic/` functions before the call.
 - A `Select` option meaning "no value" uses the value `none`, mapped to and from `null` at the component.
 - The Panel keeps End and Fill off while the view says `filling`; a running Fill cannot be cancelled, so nothing else may drive Meet until it returns.
 - Page text fields that save to the store are uncontrolled (`defaultValue`), save on blur when changed, and are keyed by the saved value; Enter in a one-line field blurs it.

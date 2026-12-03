@@ -6,7 +6,7 @@
  * @typedef {import('./controller.js').SessionView} SessionView
  * @typedef {import('./controller.js').RoomSummary} RoomSummary
  * @typedef {{ stage: (code: string) => string, group: (name: string | null) => string | null }} Look
- * @typedef {{ key: string, active: boolean, group: string | null, tied: boolean }} Bird
+ * @typedef {import('../components/Sprite').Bird} Bird
  * @typedef {{ letter: string, birds: Bird[] }} Flock
  */
 
