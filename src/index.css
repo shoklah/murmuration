@@ -19,6 +19,22 @@
     --text-sm--line-height: 1.15;
     --text-base: 1.25rem;
     --text-base--line-height: 1.15;
+    --text-title: 1.5625rem;
+    --text-title--line-height: 1.15;
+    --text-count: 1.125rem;
+    --text-count--line-height: 1.15;
+    --text-room: 0.9375rem;
+    --text-room--line-height: 1.15;
+    --text-heading: 0.8125rem;
+    --text-heading--line-height: 1.15;
+    --text-lane: 0.75rem;
+    --text-lane--line-height: 1.15;
+    --text-tag: 0.5625rem;
+    --text-tag--line-height: 1.15;
+    --shadow-base-primary: inset 0 -4px 0 var(--primary-base);
+    --shadow-base-secondary: inset 0 -4px 0 var(--secondary-base);
+    --shadow-base-count: inset 0 -3px 0 var(--shade);
+    --shadow-label: 2px 2px 0 var(--shade);
     --color-headline: var(--headline);
     --color-headline-shadow: var(--headline-shadow);
     --color-primary-base: var(--primary-base);
@@ -36,6 +52,8 @@
     --color-group-3: var(--group-3);
     --color-group-4: var(--group-4);
     --color-star: var(--star);
+    --color-sprite-ink: var(--sprite-ink);
+    --color-sprite-shine: var(--sprite-shine);
     --color-line: var(--line);
     --color-field: var(--field);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -157,6 +175,7 @@
   body {
     @apply bg-background text-foreground;
     }
+  svg.lucide { stroke-linecap: square; stroke-linejoin: miter; }
   a {
     color: var(--ring);
     text-decoration: underline;
@@ -182,3 +201,17 @@
   background-size: calc(var(--spacing) * 8) 100%, calc(var(--spacing) * 4) 100%;
 }
 
+
+/* The title's hard offset shadow. */
+@utility title-shadow {
+  text-shadow: 3px 3px 0 var(--headline-shadow);
+}
+
+/* A dotted pixel rule above every row but a list's first. */
+@utility row-dots {
+  &:not(:first-child) {
+    background-image: linear-gradient(90deg, var(--border) 50%, transparent 50%);
+    background-size: 6px 2px;
+    background-repeat: repeat-x;
+  }
+}

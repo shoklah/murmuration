@@ -21,7 +21,7 @@ export function StageSelect({ value, onChange, label, disabled, compact }: {
           size="sm"
           aria-label={label}
           title={label}
-          className="data-[size=sm]:h-7 w-7 justify-center border-transparent bg-transparent p-0 text-muted-foreground hover:bg-primary/9 hover:text-foreground [&>svg:last-child]:hidden"
+          className="data-[size=sm]:h-7 w-7 justify-center border-transparent bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground [&>svg:last-child]:hidden"
         >
           <ArrowRightLeft />
         </SelectTrigger>
