@@ -300,12 +300,6 @@ test('birds paint their own colours, the ink and the star only', () => {
   assert.deepEqual([...fills].sort(), ['#00bb00', '#aa0000', palette['--sprite-ink'], palette['--star']].sort());
 });
 
-test('a bird without a group has wings in its body colour', () => {
-  const ctx = fakeCtx();
-  drawBirds(ctx, { birds: [{ x: 0, y: 0, body: '#aa0000', group: null, active: false, phase: 0, room: 0 }], palette, t: 0 });
-  assert.deepEqual(new Set(ctx.used.map(r => r.fill)), new Set(['#aa0000', palette['--sprite-ink']]));
-});
-
 test('frames stops when still and when stopped', () => {
   let queued = null, draws = 0;
   const opts = still => ({ still, schedule: fn => { queued = fn; return () => { queued = null; }; } });
@@ -373,11 +367,10 @@ git commit -m "feat: the scene, a sunset with flocks in stage lanes"
   - `roomPeople(room, members)` → `Member[]`: moved here from `Panel.tsx`, unchanged (`members` is the `Map` by key).
   - `lookOf(session)` → `{ stage(code): string, group(name): string | null }`. `stage`: `var(--stage-N)` with `N = (index of code in session.summary.stages) % 5 + 1`, index 0 when absent. `group`: `var(--group-N)` with `N = (index of name among the distinct group names of on-roster members of session.members, in order of first appearance) % 4 + 1`; `null` for `null` or an unknown name.
   - `birdsOf(people, look)` → `Bird[]`: `{ key, active, group: onRoster ? look.group(m.group) : null }`.
-  - `roomLetter(name)` → the text after the last `' · '` of a room's name.
   - `laneLine(label, flocks)` → for `('S01 Arc01', [{letter:'A',birds:[…4]},{letter:'B',birds:[…4]}])`: `'S01 Arc01: 8 students, room A 4, room B 4'`; one student reads `1 student`; no flock reads `'S02 DS: no room'`.
-  - `lanesOf(session, members, look)` → `{ key, label, count, color, line, flocks, lone }[]`, one per `summary.stages` entry: `flocks` from the entry's `rooms` (`letter` from `roomLetter`, `birds` from `birdsOf(roomPeople(…))`), `lone` the `summary.lone` entry of that stage or `null`.
+  - `lanesOf(session, members, look)` → `{ key, label, count, color, line, flocks, lone }[]`, one per `summary.stages` entry: `flocks` from the entry's `rooms` (`letter` the text after the last `' · '` of the room's name, `birds` from `birdsOf(roomPeople(…))`), `lone` the `summary.lone` entry of that stage or `null`.
   - `countLabel(people, tiedGroups)` → for 4 people, 2 active, 1 group: `'4 students, 2 active, 1 working group'`; parts with zero are left out; `1 student`, `2 working groups`.
-- Produces: `fakeAt(at, demo = DEMO)`; `USUAL` from `src/panel/demo-usual.js` with `DEMO`'s shape.
+- Produces: `fakeAt(at, demo = DEMO)` and `playDemo(meet, demo = DEMO)`; `USUAL` from `src/panel/demo-usual.js` with `DEMO`'s shape.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -386,7 +379,7 @@ git commit -m "feat: the scene, a sunset with flocks in stage lanes"
 ```js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lookOf, lanesOf, laneLine, countLabel, roomLetter, roomPeople, birdsOf } from '../src/panel/look.js';
+import { lookOf, lanesOf, laneLine, countLabel, roomPeople, birdsOf } from '../src/panel/look.js';
 
 const member = (key, extra = {}) => ({ key, name: key, stage: 'S01A1', guessed: false, message: null, isNew: false, onRoster: true, active: false, group: null, ...extra });
 const room = (name, stage, members, placed = []) => ({ name, stage, members, placed, active: 0, units: 0 });
@@ -442,7 +435,6 @@ test('lanesOf has one flock per room, placed students included, and carries the 
 });
 
 test('the hidden lines read naturally', () => {
-  assert.equal(roomLetter('S01 Arc01 · A'), 'A');
   assert.equal(laneLine('S02 DS', []), 'S02 DS: no room');
   assert.equal(laneLine('S02 DS', [{ letter: 'A', birds: [{}] }]), 'S02 DS: 1 student, room A 1');
   assert.equal(countLabel([member('a', { active: true }), member('b', { active: true }), member('c'), member('d')], ['g']), '4 students, 2 active, 1 working group');
@@ -470,7 +462,7 @@ test('fakeAt plays another call when given one', async () => {
 Run: `node --test test/look.test.js test/fake-states.test.js`
 Expected: FAIL, modules not found.
 
-- [ ] **Step 3: Write `src/panel/look.js`, `src/panel/demo-usual.js`, and `fakeAt`'s second parameter.** `demo-usual.js` is the reference's `src/panel/demo.js` under the name `USUAL` (28 answering students over five stages, three working groups, three silent students, one unclear message); `src/panel/demo.js` is not touched. `fakeAt` uses `demo` wherever it used `DEMO`.
+- [ ] **Step 3: Write `src/panel/look.js`, `src/panel/demo-usual.js`, and `fakeAt`'s second parameter.** `demo-usual.js` is the reference's `src/panel/demo.js` under the name `USUAL` (28 answering students over five stages, three working groups, three silent students, one unclear message); `src/panel/demo.js` is not touched. `fakeAt` uses `demo` wherever it used `DEMO`, and `playDemo` takes the same second parameter (`playDemo(meet, demo = DEMO)`), since it reads `DEMO.answers` itself; `fakeAt` passes `demo` on.
 
 - [ ] **Step 4: Run the tests**
 
