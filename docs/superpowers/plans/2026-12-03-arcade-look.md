@@ -120,8 +120,8 @@ test('layoutScene places two flocks of four in one row', () => {
 
 test('layoutScene wraps flocks that would pass under the label', () => {
   const { lanes: [lane] } = layoutScene([{ flocks: [4, 4, 4], labelWidth: 110 }], 360);
-  assert.equal(lane.height, 82);
-  assert.deepEqual(lane.birds[8], { flock: 2, index: 0, x: 320, y: 136 });
+  assert.equal(lane.height, 80);
+  assert.deepEqual(lane.birds[8], { flock: 2, index: 0, x: 320, y: 135 });
   assert.ok(lane.tags.every(tag => tag.x >= 32 + 110 + 8));
   // wider, they fit one row
   assert.equal(layoutScene([{ flocks: [4, 4, 4], labelWidth: 110 }], 480).lanes[0].height, 42);
@@ -130,7 +130,7 @@ test('layoutScene wraps flocks that would pass under the label', () => {
 test('layoutScene keeps a flock that fits nowhere, alone in its row', () => {
   const { lanes: [lane] } = layoutScene([{ flocks: [9, 3], labelWidth: 300 }], 360);
   assert.equal(lane.birds.length, 12);
-  assert.equal(lane.height, 82);
+  assert.equal(lane.height, 80);
 });
 
 test('layoutScene stacks lanes', () => {
@@ -180,7 +180,7 @@ The rules the tests pin, with the reference's measures (2 px cells, `UX = 12`, `
 - A flock's leader of the first flock in a row is at `x = width - 40`. A bird is at `leaderX + col * 12`, `rowMid + row * 9 - 8`.
 - A flock's depth is its largest `|col|`. Its tag is at `leaderX - depth * 12 - 16`, `rowMid - 4`. The next flock's leader is `58 + 12 * max(2, depth)` to the left.
 - A flock starts a new row when its tag's x would be less than `POLE_GUTTER + labelWidth + 8` and it is not the first flock of its row.
-- A lane's height is `max(42, rows * 38 + 6)`; row `r` of `rows` has `rowMid = mid + (r - (rows - 1) / 2) * 38`; lanes stack from `LANES_TOP`; the scene's height is the last lane's bottom plus 44, or `SHORT_HEIGHT` with no lane.
+- A lane's height is `42 + (rows - 1) * 38` (42, then 80 for two rows, as `DESIGN.md` and the spec say; the reference drew 44 and 82); row `r` of `rows` has `rowMid = mid + (r - (rows - 1) / 2) * 38`; lanes stack from `LANES_TOP`; the scene's height is the last lane's bottom plus 44, or `SHORT_HEIGHT` with no lane.
 - `perchXs`: the last bird at `width - 42`; gaps of 32, or 24 where `tied`; when the first bird would be left of 54, all gaps scale by one factor so it lands on 54, results rounded.
 - `wireY(x, width)`: `t = (x - 22) / (width - 22)`; `round((56 + 16 * t * (1 - t)) / 2) * 2`.
 
@@ -213,11 +213,11 @@ git commit -m "feat: sprite grids and the picture's geometry"
 **Interfaces:**
 - Consumes (Task 1): `PERCH`, `SPARK`, `cells` from `@/panel/sprites.js`; `perchXs`, `wireY`, `POLE_GUTTER`, `WIRE_HEIGHT` from `@/panel/picture.js`.
 - Produces:
-  - Type tokens as Tailwind utilities: `text-title` (25 px), `text-count` (18 px), `text-room` (15 px), `text-heading` (13 px), `text-lane` (12 px), `text-tag` (9 px), each with line-height 1.15, beside the existing `text-xs` (17 px) and `text-sm` (20 px).
+  - Type tokens as Tailwind utilities: `text-title` (25 px), `text-count` (18 px), `text-room` (15 px), `text-heading` (13 px), `text-lane` (12 px), `text-tag` (9 px), each with line-height 1.15, beside the existing `text-xs` (17 px) and `text-sm` (20 px). `cn` does not know these six names as sizes and merges them as text colours (`cn('text-count text-muted-foreground')` gives `text-muted-foreground`), so they are written only in literal `className` strings on plain elements, never through `cn` or a ui component's `className`.
   - Colour utilities `sprite-ink` and `sprite-shine` (so `fill-sprite-ink` and `fill-sprite-shine` exist). `--shade` and `--hills` get none: they are read as `var(--shade)` in the shadow tokens and by the canvas.
   - Shadow tokens: `shadow-base-primary` (`inset 0 -4px 0 var(--primary-base)`), `shadow-base-secondary` (`inset 0 -4px 0 var(--secondary-base)`), `shadow-base-count` (`inset 0 -3px 0 var(--shade)`), `shadow-label` (`2px 2px 0 var(--shade)`).
   - Utilities: `title-shadow` (`text-shadow: 3px 3px 0 var(--headline-shadow)`), `row-dots` (the reference's dotted 2 px rule in `--border` above every row but the first), and a base rule giving `svg.lucide` square caps and mitred joins.
-  - `export type Bird = { key: string; active: boolean; group: string | null }` from `@/components/Sprite` (`group`: a CSS colour, or null).
+  - `export type Bird = { key: string; active: boolean; group: string | null; tied: boolean }` from `@/components/Sprite` (`group`: a CSS colour, or null; `tied`: the bird sits with the one before it, same working group).
   - `<Sprite grid px body group? className? style? />`: one sprite as an `aria-hidden` SVG with crisp edges; `body` and `group` are CSS colours; `shine`, `ink` and `star` cells use the tokens' fill utilities.
   - `<Sparkle px className? style? />`: the `SPARK` sprite.
   - `<Ring color solid? />`: `aria-hidden`; hollow 10 px square with a 3 px border in `color`, or with `solid` a 9 px square filled with `color` inside a 2 px `background` border.
@@ -231,11 +231,11 @@ git commit -m "feat: sprite grids and the picture's geometry"
 - [ ] **Step 3: Write `Sprite.tsx`, `Ring.tsx` and their stories.** Sprite stories: a perched bird, a perched bird with a group colour, the sparkle; each on `stage-1`. Ring stories: hollow and solid in each of the four group colours.
 
 - [ ] **Step 4: Write `Wire.tsx` and its stories.**
-  - Measures its own width with `useWidth` and draws: the wire as 4 px wide, 2 px high steps from x 22 to the right edge at `wireY`; a 20 by 4 px insulator stub at x 4, y 54, in `pole-lit`; under each run of tied birds (`ties` and consecutive birds with the same non-null `group`) a 4 px high stretch in the group's colour from the run's first `x - 14` to its last `x + 18`, at the first bird's `wireY`.
-  - Birds: `perchXs(tied, width)`; each a `Sprite` of `PERCH` at 2.5 px in `color`, grid at `x - 14`, standing on `wireY(x) - 24`; later birds in front; a `Sparkle` above an active one at the reference's offset.
-  - `label` sits at the top left, 32 px in, 6 px down, and may not pass the first bird: its box ends 8 px before the first bird's `x - 14`, and its content truncates.
+  - Measures its own width with `useWidth` and draws: the wire as 4 px wide, 2 px high steps from x 22 to the right edge at `wireY`; a 20 by 4 px insulator stub at x 4, y 54, in `pole-lit`; under each run of tied birds (`ties` and `bird.tied`; a run is a bird and the tied birds that follow it) a 4 px high stretch in the group's colour from the run's first `x - 14` to its last `x + 18`, at the first bird's `wireY`.
+  - Birds: `perchXs(tied, width)` with `tied[i] = ties && birds[i].tied`; each a `Sprite` of `PERCH` at 2.5 px in `color`, grid at `x - 14`, standing on `wireY(x) - 24`; later birds in front; a `Sparkle` above an active one at the reference's offset.
+  - `label` sits at the top left, 32 px in, 6 px down, and may not reach the first bird's sparkle: its box ends at the first bird's `x - 5`, 4 px before the sparkle's place (13 px right of the sprite's left edge, 14 px above its top, the reference's offset), and its content truncates. At 360 px with four birds that is 217, which holds `S01 Arc01 · B` and its pill as in `arcade-split-top.png`.
   - Everything drawn is `aria-hidden`; `label` is the only accessible content.
-  - Stories: three birds; four with two tied and one active; `Crowded` with twelve birds in a 360 px frame; `ties: false` with grouped birds.
+  - Stories (birds written out with their `tied`): three birds; four with two tied and one active; `Crowded` with twelve birds in a 360 px frame; `ties: false` with grouped birds.
 
 - [ ] **Step 5: Verify**
 
@@ -330,7 +330,7 @@ Expected: PASS.
 
 - [ ] **Step 5: Write `Scene.tsx`**
   - A `<header>` whose height is `layoutScene(…).height`. It measures its width with `useWidth` and each lane label's width (refs, read in a layout effect; 150 until measured), and lays out again when either changes.
-  - One `<canvas aria-hidden>` covering it, pixelated, sized in CSS pixels. An effect resolves `PALETTE_TOKENS` and each lane's and bird's `var(--…)` colour with `getComputedStyle(document.documentElement)`, then runs `frames` with `still` from `matchMedia('(prefers-reduced-motion: reduce)')` and `schedule` as a 33 ms timeout followed by `requestAnimationFrame` (its cancel clears both), and returns `stop` as its cleanup.
+  - One `<canvas aria-hidden>` covering it, pixelated, sized in CSS pixels. An effect resolves `PALETTE_TOKENS` and each lane's and bird's `var(--…)` colour with `getComputedStyle(document.documentElement)`, then runs `frames` with `still` true under `matchMedia('(prefers-reduced-motion: reduce)')` or when no lane has a bird (the short scene and the roster page draw once), and `schedule` as a 33 ms timeout followed by `requestAnimationFrame` (its cancel clears both), and returns `stop` as its cleanup.
   - The title: an `<h1>` in `font-heading text-title font-bold tracking-title text-headline title-shadow`, 14 px from the top and sides; `meta` on its line at the right in `text-count text-muted-foreground`.
   - Lanes as a `<ul>`; each `<li>` holds a visually hidden span with `lane.line`, the label (absolute, 32 px from the left, vertically centred on the lane, `bg-background shadow-label`, `aria-hidden` on the stage name and count since `line` says them; `extra` stays exposed), and the tags (`aria-hidden`, `font-heading text-tag`, in `lane.color`). The label's maximum width leaves 100 px at the right, so a flock of one and its tag always fit; its content truncates.
   - With no lane it is the short scene.
@@ -366,9 +366,9 @@ git commit -m "feat: the scene, a sunset with flocks in stage lanes"
 - Produces, from `src/panel/look.js` (plain JavaScript, typed with JSDoc from `controller.js`'s typedefs):
   - `roomPeople(room, members)` → `Member[]`: moved here from `Panel.tsx`, unchanged (`members` is the `Map` by key).
   - `lookOf(session)` → `{ stage(code): string, group(name): string | null }`. `stage`: `var(--stage-N)` with `N = (index of code in session.summary.stages) % 5 + 1`, index 0 when absent. `group`: `var(--group-N)` with `N = (index of name among the distinct group names of on-roster members of session.members, in order of first appearance) % 4 + 1`; `null` for `null` or an unknown name.
-  - `birdsOf(people, look)` → `Bird[]`: `{ key, active, group: onRoster ? look.group(m.group) : null }`.
-  - `laneLine(label, flocks)` → for `('S01 Arc01', [{letter:'A',birds:[…4]},{letter:'B',birds:[…4]}])`: `'S01 Arc01: 8 students, room A 4, room B 4'`; one student reads `1 student`; no flock reads `'S02 DS: no room'`.
-  - `lanesOf(session, members, look)` → `{ key, label, count, color, line, flocks, lone }[]`, one per `summary.stages` entry: `flocks` from the entry's `rooms` (`letter` the text after the last `' · '` of the room's name, `birds` from `birdsOf(roomPeople(…))`), `lone` the `summary.lone` entry of that stage or `null`.
+  - `birdsOf(people, look)` → `Bird[]`: `{ key, active, group: onRoster ? look.group(m.group) : null, tied }`, `tied` true when the person and the one before are both on the roster with the same non-null group name (compared by name, so two groups that share a colour never tie).
+  - `laneLine(label, count, flocks)` → for `('S01 Arc01', 8, [{letter:'A',birds:[…4]},{letter:'B',birds:[…4]}])`: `'S01 Arc01: 8 students, room A 4, room B 4'`. `count` is the stage's visible count (`summary.stages[].count`), which can differ from its rooms' sizes; one student reads `1 student`; no flock reads `'S02 DS: 1 student, no room'`.
+  - `lanesOf(session, members, look)` → `{ key, label, count, color, line, flocks, lone }[]`, one per `summary.stages` entry: `flocks` from the entry's `rooms` (`letter` the text after the last `' · '` of the room's name, `birds` from `birdsOf(roomPeople(…))`), `line` from `laneLine(label, count, flocks)`, `lone` the `summary.lone` entry of that stage or `null`.
   - `countLabel(people, tiedGroups)` → for 4 people, 2 active, 1 group: `'4 students, 2 active, 1 working group'`; parts with zero are left out; `1 student`, `2 working groups`.
 - Produces: `fakeAt(at, demo = DEMO)` and `playDemo(meet, demo = DEMO)`; `USUAL` from `src/panel/demo-usual.js` with `DEMO`'s shape.
 
@@ -412,7 +412,15 @@ test('lookOf is safe with hostile group names', () => {
 test('birdsOf gives one bird per person, with no group colour off the roster', () => {
   const people = [member('a', { active: true, group: 'g' }), member('b', { group: 'g', onRoster: false })];
   const look = lookOf(sessionOf(people, []));
-  assert.deepEqual(birdsOf(people, look), [{ key: 'a', active: true, group: 'var(--group-1)' }, { key: 'b', active: false, group: null }]);
+  assert.deepEqual(birdsOf(people, look), [{ key: 'a', active: true, group: 'var(--group-1)', tied: false }, { key: 'b', active: false, group: null, tied: false }]);
+});
+
+test('birdsOf ties neighbours of one group by name, not by colour', () => {
+  const names = ['g1', 'g2', 'g3', 'g4', 'g5'];
+  const people = [member('a', { group: 'g1' }), member('b', { group: 'g1' }), member('c', { group: 'g5' }), member('d')];
+  const look = lookOf(sessionOf([...names.map(g => member(g, { group: g })), ...people], []));
+  assert.equal(look.group('g5'), look.group('g1'));
+  assert.deepEqual(birdsOf(people, look).map(b => b.tied), [false, true, false, false]);
 });
 
 test('lanesOf has one flock per room, placed students included, and carries the lone entry', () => {
@@ -435,8 +443,8 @@ test('lanesOf has one flock per room, placed students included, and carries the 
 });
 
 test('the hidden lines read naturally', () => {
-  assert.equal(laneLine('S02 DS', []), 'S02 DS: no room');
-  assert.equal(laneLine('S02 DS', [{ letter: 'A', birds: [{}] }]), 'S02 DS: 1 student, room A 1');
+  assert.equal(laneLine('S02 DS', 1, []), 'S02 DS: 1 student, no room');
+  assert.equal(laneLine('S02 DS', 4, [{ letter: 'A', birds: [{}, {}, {}] }]), 'S02 DS: 4 students, room A 3');
   assert.equal(countLabel([member('a', { active: true }), member('b', { active: true }), member('c'), member('d')], ['g']), '4 students, 2 active, 1 working group');
   assert.equal(countLabel([member('a')], []), '1 student');
   assert.equal(countLabel([member('a'), member('b')], ['g', 'h']), '2 students, 2 working groups');
@@ -470,16 +478,17 @@ Run: `npm test`
 Expected: PASS.
 
 - [ ] **Step 5: Re-lay `Panel.tsx`** as the spec's "The panel" section says, with the reference's `Panel.tsx` as the model for structure and its arbitrary classes replaced by Task 2's tokens:
-  - `<main>` has no padding. First a `relative` block holding, in order: `Scene` (title "Murmuration", `meta` the answer count, `lanes` from `lanesOf`, each lane's `extra` the lone line and its two `IconButton`s exactly as `Tally` builds them today); the alerts block (owner names, notice, errors, "Changed since Split…"), `relative`, opaque, 12 px side padding; the room list when there is a plan. In the same block, when there is a session with at least one answer: the pole (8 px wide, 14 px from the left, from `LANES_TOP` to 8 px above the block's bottom with a plan, 24 px without; three vertical bands `pole-lit` 2 px, `pole` 4 px, `pole-shade` 2 px) and its crossarm 14 px lower (28 by 4 px in `pole-lit` at 4 px from the left, with a 4 px `ring` square on each end above it), both `aria-hidden`, drawn under the alerts.
-  - The room list: a `<section>` with a visually hidden `<h2>Rooms</h2>`, pulled up 6 px; per room an `<li>` with a `Wire` (`color` the room's stage colour, `birds` from `birdsOf(roomPeople(…))`, `ties` `!session.mixWorkingGroups`, `label` an `<h3>` with the room's name in `font-heading text-room` in the stage colour, then the count pill), then its member rows with 32 px left and 12 px right padding.
-  - The count pill: `Badge` in the stage colour, `text-count`, `shadow-base-count`, the size, a filled `Star` per active student, a solid `Ring` per tied group (`ties` and `unitsOf`, as `RoomSize` computes today), with `aria-label={countLabel(…)}` and its contents hidden from the tree.
+  - `<main>` has no padding. First, in order: a `relative` wrapper around `Scene` (title "Murmuration", `meta` the answer count, `lanes` from `lanesOf`, each lane's `extra` the lone line and its two `IconButton`s exactly as `Tally` builds them today); then a `relative` block holding the alerts (owner names, notice, errors, "Changed since Split…"; `relative`, opaque, 12 px side padding) and, when there is a plan, the room list.
+  - The pole, when there is a session with at least one answer: 8 px wide, 14 px from the left, three vertical bands (`pole-lit` 2 px, `pole` 4 px, `pole-shade` 2 px), `aria-hidden`, in two stretches so that without a plan it stops at the scene's ground whatever alerts follow. In the scene's wrapper: from `LANES_TOP` to the wrapper's bottom with a plan, to 24 px above it without; and the crossarm 14 px below `LANES_TOP` (28 by 4 px in `pole-lit`, 4 px from the left, with a 4 px `ring` square on each end above it). In the alerts-and-rooms block, with a plan only: from its top to 8 px above its bottom, drawn under the alerts.
+  - The room list: a `<section>` with a visually hidden `<h2>Rooms</h2>`, pulled up 6 px; per room an `<li>` with a `Wire` (`color` the room's stage colour, `birds` from `birdsOf(roomPeople(…))`, `ties` `!session.mixWorkingGroups`, `label` an `<h3>` with the room's name in `font-heading text-room` in the stage colour, truncating with the full name as its `title`, then the count pill), then its member rows with 32 px left and 12 px right padding.
+  - The count pill: a plain `<span role="img">` (not `Badge`, whose `cn` would drop `text-count`'s partner classes; `role="img"` because `aria-label` is not allowed on a bare `span`, as `RoomCluster` does today) with a literal class string: the stage colour as background, `text-count text-primary-foreground shadow-base-count`, square, never shrinking; in it the size, a filled `Star` per active student, a solid `Ring` per tied group (`ties` and `unitsOf`, as `RoomSize` computes today), with `aria-label={countLabel(…)}` and its contents hidden from the tree.
   - Below, in a block with 12 px side padding and 16 px gaps: before a session the line and Start; else the "No answers yet…" line when there are none; with a plan the fill result, Mix, Re-split and Fill; then `SplitGroups`, Not in a room yet, Flags, Unclear, No answer, Ignored; without a plan Mix and Split; End; then the Roster link and the Fake Meet box.
   - `Section` headings: `font-heading text-heading text-muted-foreground`. Rows: `row-dots`, hover `accent`, no radius. `GroupMark` is a `Ring` in the group's colour and the name in `text-xs`. Hints (`Last: …`, a split member's stage) in `text-xs`.
-  - Remove `RoomCluster`, `Tally`'s grid, the `sheen` class and the `Diamond` import. Keep every `key`, label, title, disabled rule and handler as it is today.
+  - Remove `RoomCluster`, `Tally`'s grid, the `sheen` class, the `Diamond` import and every `font-strong` class in `Panel.tsx` (the Fake Meet heading included). Keep every `key`, label, title, disabled rule and handler as it is today.
 
 - [ ] **Step 6: `main.tsx` and the stories.** In `main.tsx`, `fakeAt(params.get('at'), params.get('call') === 'usual' ? USUAL : DEMO)`, and the Fake Meet box's `playDemo` passes the same call. In `Panel.stories.tsx`, the `at` helper takes an optional call; add `UsualSplit`, `UsualCollecting` and `UsualFilled` from `USUAL`; every existing story stays.
 
-- [ ] **Step 7: `CLAUDE.md`.** Add `/src/panel/panel.html?fake&at=split&call=usual` to the kit's `screens:` line. Under `## Code conventions`: replace the `roomPeople` line with "A room's pill, rows, wire and flock all draw from `roomPeople` in `src/panel/look.js` (members, then students placed after Fill); pages do not read the summary's `room.active` or `room.units`."; restate the hand-edit line as "The look is hand-edited into `src/components/ui/*` (square, 2 px `input` outlines, base-strip shadows, no font weights; `icon-sm` is 28 px); regenerating a component with the shadcn CLI drops it, so re-apply the edits after."; replace the "Every panel row uses the one row grid…" line only if its wording no longer holds; add the four lines the spec lists under "Conventions to record", and "`?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`."
+- [ ] **Step 7: `CLAUDE.md`.** Add `/src/panel/panel.html?fake&at=split&call=usual` to the kit's `screens:` line. Under `## Code conventions`: replace the `roomPeople` line with "A room's pill, rows, wire and flock all draw from `roomPeople` in `src/panel/look.js` (members, then students placed after Fill); pages do not read the summary's `room.active` or `room.units`."; restate the hand-edit line as "The look is hand-edited into `src/components/ui/*` (square, 2 px `input` outlines, base-strip shadows, no font weights; `icon-sm` is 28 px); regenerating a component with the shadcn CLI drops it, so re-apply the edits after."; replace the "Every panel row uses the one row grid…" line only if its wording no longer holds; add the four lines the spec lists under "Conventions to record", "The type tokens (`text-title`, `text-count`, `text-room`, `text-heading`, `text-lane`, `text-tag`) go in literal class strings on plain elements, never through `cn` or a ui component's `className`: `cn` merges them as text colours.", and "`?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`."
 
 - [ ] **Step 8: Verify**
 
