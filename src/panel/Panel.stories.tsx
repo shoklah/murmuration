@@ -5,16 +5,19 @@ import { lastKnownStages } from '@/logic/history.js';
 import { nameKey } from '@/logic/roster.js';
 import { createSession, setIgnored, setStage } from '@/logic/session.js';
 import { panelView } from './controller.js';
+import { DEMO } from './demo.js';
+import { USUAL } from './demo-usual.js';
 import { fakeAt } from './fake-states.js';
 import { Panel } from './Panel';
 
 type FakeMeet = Awaited<ReturnType<typeof fakeAt>>['meet'];
 type State = { meet: FakeMeet; session: any; ctx: { roster: any; lastStages: any } };
 
-// A loader: the demo call at `at`, changed by `prepare`, whose answer goes to panelView as its own arguments.
-function at(where: string | null, prepare: (state: State) => object | Promise<object> = () => ({})) {
+// A loader: a demo call (the small one unless `call` is given) at `at`, changed by `prepare`,
+// whose answer goes to panelView as its own arguments.
+function at(where: string | null, prepare: (state: State) => object | Promise<object> = () => ({}), call = DEMO) {
   return async () => {
-    const { meet, store } = await fakeAt(where);
+    const { meet, store } = await fakeAt(where, call);
     const { roster, history, current } = await store.load();
     const state = { meet, session: current, ctx: { roster, lastStages: lastKnownStages(history) } };
     const { fake, ...args } = await prepare(state) as { fake?: unknown };
@@ -104,3 +107,6 @@ export const WithFakeMeet: Story = {
     fake: { rooms: meet.rooms, say: fn(), join: fn(), playDemo: fn() },
   }))],
 };
+export const UsualCollecting: Story = { loaders: [at('collecting', undefined, USUAL)] };
+export const UsualSplit: Story = { loaders: [at('split', undefined, USUAL)] };
+export const UsualFilled: Story = { loaders: [at('filled', undefined, USUAL)] };

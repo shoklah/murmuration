@@ -36,7 +36,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
   - base-url: http://localhost:{port}
   - checks-from: .
   - look: direction
-  - screens: /src/panel/panel.html?fake, /src/panel/panel.html?fake&at=collecting, /src/panel/panel.html?fake&at=split, /src/panel/panel.html?fake&at=filled, /src/roster-page/roster-page.html?fake
+  - screens: /src/panel/panel.html?fake, /src/panel/panel.html?fake&at=collecting, /src/panel/panel.html?fake&at=split, /src/panel/panel.html?fake&at=filled, /src/panel/panel.html?fake&at=split&call=usual, /src/roster-page/roster-page.html?fake
   - theme: src/index.css
   - generated: src/components/ui
   - catalog-skip: main.tsx
@@ -46,7 +46,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - The look follows `DESIGN.md`; the extension is dark only, so tokens in `src/index.css` hold one value each under `:root` and the light values live in `DESIGN.md`.
 - The fonts (VT323 for reading, Silkscreen for headings) are bundled `woff2` files in `src/fonts/`, declared in `src/index.css`.
 - Every page's `<html>` and Storybook's preview carry `class="dark"`, which keeps the generated components' `dark:` variants on; there is no `.dark` token block.
-- The look is hand-edited into `src/components/ui/*` (`icon-sm` is 28 px, and `Input` and `Textarea` are `text-sm` at every width); regenerating a component with the shadcn CLI drops it, so re-apply the edits after.
+- The look is hand-edited into `src/components/ui/*` (square, 2 px `input` outlines, base-strip shadows, no font weights; `icon-sm` is 28 px); regenerating a component with the shadcn CLI drops it, so re-apply the edits after.
 - The pages are React in `.tsx`, styled with Tailwind and shadcn components and built by Vite into `dist/`; every other file is plain JavaScript.
 - `meet.js`, `background.js` and `manifest.json` are copied into `dist/` unchanged.
 - The built extension makes no network request.
@@ -80,4 +80,10 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - Every panel row uses the one row grid in `Panel.tsx`: the name cell first, then fixed trailing columns; a row action is an icon button whose label is its tooltip and accessible name.
 - A control that changes what one button does is drawn just above that button: the Mix checkbox sits above Split until there is a plan, then in Rooms above Re-split.
 - A file is picked through an outline `Button` that clicks a hidden `<input type="file">` by its ref; no native file field is drawn.
-- A room's pill, rows and tally cluster all draw from `roomPeople` in `Panel.tsx` (members, then students placed after Fill); pages do not read the summary's `room.active` or `room.units`.
+- A room's pill, rows, wire and flock all draw from `roomPeople` in `src/panel/look.js` (members, then students placed after Fill); pages do not read the summary's `room.active` or `room.units`.
+- Every bird is one student: the scene and the wires draw only from `roomPeople`.
+- The canvas reads its colours from the tokens at run time; no colour literal in drawing code.
+- A stage's colour is its place in `summary.stages`; a group's is its place among the call's groups; both always sit beside a printed label.
+- Sprites and the canvas are hidden from the accessibility tree; a lane's hidden line and the rows carry the same facts.
+- The type tokens (`text-title`, `text-count`, `text-room`, `text-heading`, `text-lane`, `text-tag`) go in literal class strings on plain elements, never through `cn` or a ui component's `className`: `cn` merges them as text colours.
+- `?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`.

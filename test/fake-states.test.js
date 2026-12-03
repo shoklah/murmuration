@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { fakeAt } from '../src/panel/fake-states.js';
 import { createPanelController } from '../src/panel/controller.js';
 import { DEMO } from '../src/panel/demo.js';
+import { USUAL } from '../src/panel/demo-usual.js';
 import { summarize } from '../src/logic/session.js';
 import { lastKnownStages } from '../src/logic/history.js';
 
@@ -51,6 +52,14 @@ test('the demo data is left as it was', async () => {
   await fakeAt('filled');                                            // Noor joins that call's roster only
   assert.equal(Object.keys(DEMO.roster.students).length, 12);
   assert.equal(Object.hasOwn(DEMO.roster.students, 'noor'), false);
+});
+
+test('fakeAt plays another call when given one', async () => {
+  const { store } = await fakeAt('split', USUAL);
+  const { current } = await store.load();
+  assert.equal(current.plan.length, 8);
+  assert.equal(current.plan.flatMap(r => r.members).length, 28);
+  assert.ok(current.plan.every(r => r.members.length >= 3 && r.members.length <= 4));
 });
 
 // Lets every pending promise step run; timers are mocked in the test below, so nothing else moves time.

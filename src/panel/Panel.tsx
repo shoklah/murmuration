@@ -1,5 +1,5 @@
-import type { FormEvent, ReactNode } from 'react';
-import { Check, Diamond, Eye, EyeOff, Star, User, Users } from 'lucide-react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
+import { Check, Eye, EyeOff, Star, User, Users } from 'lucide-react';
 import { stageLabel } from '@/logic/stages.js';
 import { nameKey } from '@/logic/roster.js';
 import { unitsOf } from '@/logic/grouping.js';
@@ -12,6 +12,12 @@ import { Label } from '@/components/ui/label';
 import { ActiveToggle } from '@/components/ActiveToggle';
 import { ClampedText } from '@/components/ClampedText';
 import { StageSelect } from '@/components/StageSelect';
+import { Ring } from '@/components/Ring';
+import { Scene } from '@/components/Scene';
+import type { Lane } from '@/components/Scene';
+import { Wire } from '@/components/Wire';
+import { LANES_TOP } from './picture.js';
+import { birdsOf, countLabel, lanesOf, lookOf, roomPeople } from './look.js';
 import type { Member, PanelActions, PanelView, SessionView } from './controller.js';
 
 export type FakeMeetBox = {
@@ -23,8 +29,10 @@ export type FakeMeetBox = {
 
 type RoomSummary = SessionView['summary']['rooms'][number];
 
+type Look = ReturnType<typeof lookOf>;
+
 // What every section of a started session draws from.
-type Parts = { session: SessionView; actions: PanelActions; members: Map<string, Member>; locked: boolean };
+type Parts = { session: SessionView; actions: PanelActions; members: Map<string, Member>; locked: boolean; look: Look };
 
 /** The side panel: draws the controller's view and calls its actions. */
 export function Panel({ view, actions, rosterHref, onOpenRoster, fake }: {
@@ -36,61 +44,95 @@ export function Panel({ view, actions, rosterHref, onOpenRoster, fake }: {
 }) {
   const { session } = view;
   const answers = session && (session.summary.answers === 1 ? '1 answer' : `${session.summary.answers} answers`);
+  const parts: Parts | null = session && {
+    session,
+    actions,
+    members: new Map(session.members.map(m => [m.key, m])),
+    locked: session.filled || session.filling,
+    look: lookOf(session),
+  };
+  const pole = session !== null && session.summary.answers > 0;
+  const hasPlan = session !== null && session.hasPlan;
   return (
-    <main className="flex w-full min-w-0 flex-col gap-4 p-3 text-sm wrap-anywhere">
-      <header className="flex items-baseline justify-between gap-2">
-        <h1 className="text-xl font-strong tracking-title">Murmuration</h1>
-        {answers && <span className="tabular-nums">{answers}</span>}
-      </header>
+    <main className="flex w-full min-w-0 flex-col text-sm wrap-anywhere">
+      <div className="relative">
+        <Scene title="Murmuration" meta={answers} lanes={parts ? lanesFor(parts) : []} />
+        {pole && (
+          <>
+            {/* The pole rises from the room list into the sky; without a plan it stops at the scene's ground. */}
+            <Pole style={{ top: LANES_TOP, bottom: hasPlan ? 0 : 24 }} />
+            <div aria-hidden className="absolute left-1 flex w-7 flex-col" style={{ top: LANES_TOP + 14 }}>
+              <div className="flex justify-between">
+                <span className="size-1 bg-ring" />
+                <span className="size-1 bg-ring" />
+              </div>
+              <span className="h-1 bg-pole-lit" />
+            </div>
+          </>
+        )}
+      </div>
       {!view.loading && (
         <>
-          {view.ownerNamesMissing && (
-            <Alert>Your own Meet names aren't set, so your messages count as a student's. Set them on the roster page.</Alert>
-          )}
-          {view.notice !== null && <Alert>{view.notice}</Alert>}
-          {view.errors.length > 0 && (
-            <Alert variant="destructive">
-              <ul className="list-disc pl-4">
-                {view.errors.map((text, i) => <li key={i}>{text}</li>)}
-              </ul>
-            </Alert>
-          )}
-          {session === null ? (
-            <div className="flex flex-col items-start gap-2">
-              <p>Start a session to read stage answers from the Meet chat.</p>
-              <Button disabled={view.starting} onClick={() => actions.start()}>Start</Button>
+          <div className="relative">
+            {pole && hasPlan && <Pole style={{ top: 0, bottom: 8 }} />}
+            <div className="relative flex flex-col gap-2 px-3 pb-2 empty:hidden">
+              {view.ownerNamesMissing && (
+                <Alert>Your own Meet names aren't set, so your messages count as a student's. Set them on the roster page.</Alert>
+              )}
+              {view.notice !== null && <Alert>{view.notice}</Alert>}
+              {view.errors.length > 0 && (
+                <Alert variant="destructive">
+                  <ul className="list-disc pl-4">
+                    {view.errors.map((text, i) => <li key={i}>{text}</li>)}
+                  </ul>
+                </Alert>
+              )}
+              {session && session.outdated && !session.filled && <Alert>Changed since Split. Press Re-split before Fill.</Alert>}
             </div>
-          ) : (
-            <Session
-              session={session}
-              actions={actions}
-              members={new Map(session.members.map(m => [m.key, m]))}
-              locked={session.filled || session.filling}
-            />
-          )}
-          <p>
-            <a
-              href={rosterHref}
-              target="_blank"
-              onClick={onOpenRoster && (event => { event.preventDefault(); onOpenRoster(); })}
-            >
-              Roster
-            </a>
-          </p>
-          {fake && <FakeMeet fake={fake} />}
+            {parts && hasPlan && <RoomList {...parts} />}
+          </div>
+          <div className="flex flex-col gap-4 px-3 pb-3">
+            {parts === null ? (
+              <div className="flex flex-col items-start gap-2">
+                <p>Start a session to read stage answers from the Meet chat.</p>
+                <Button disabled={view.starting} onClick={() => actions.start()}>Start</Button>
+              </div>
+            ) : (
+              <Session {...parts} />
+            )}
+            <p>
+              <a
+                href={rosterHref}
+                target="_blank"
+                onClick={onOpenRoster && (event => { event.preventDefault(); onOpenRoster(); })}
+              >
+                Roster
+              </a>
+            </p>
+            {fake && <FakeMeet fake={fake} />}
+          </div>
         </>
       )}
     </main>
   );
 }
 
+// The telephone pole: a lit edge, its body and a shaded edge, 14 px from the left.
+const Pole = ({ style }: { style: CSSProperties }) => (
+  <div aria-hidden className="absolute left-3.5 flex w-2" style={style}>
+    <span className="w-0.5 bg-pole-lit" />
+    <span className="w-1 bg-pole" />
+    <span className="w-0.5 bg-pole-shade" />
+  </div>
+);
+
 function Session(parts: Parts) {
   const { session, actions } = parts;
   return (
-    <div className="flex flex-col gap-5">
-      <Tally {...parts} />
-      <SplitGroups session={session} />
+    <>
+      {session.summary.answers === 0 && <p className={muted}>No answers yet. Students write their stage in the Meet chat.</p>}
       {session.hasPlan && <Rooms {...parts} />}
+      <SplitGroups {...parts} />
       <NotInRoom {...parts} />
       <Flags {...parts} />
       <Unclear {...parts} />
@@ -103,7 +145,7 @@ function Session(parts: Parts) {
           {session.endArmed ? 'Press again to end' : 'End'}
         </Button>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -127,7 +169,7 @@ function Section({ title, children }: { title: string; children: ReactNode[] }) 
   if (children.length === 0) return null;
   return (
     <section className="flex flex-col gap-1">
-      <h2 className="font-strong">{title}</h2>
+      <h2 className="font-heading text-heading text-muted-foreground">{title}</h2>
       <ul>{children}</ul>
     </section>
   );
@@ -136,7 +178,8 @@ function Section({ title, children }: { title: string; children: ReactNode[] }) 
 const muted = 'text-muted-foreground';
 
 // Every list row: one line high, its name cell first, its controls in fixed columns at the trailing edge.
-const row = '-mx-1.5 grid min-h-8 items-center gap-x-1 rounded-md px-1.5 hover:bg-primary/7';
+const rowLook = 'row-dots grid min-h-8 items-center gap-x-1 hover:bg-accent';
+const row = `${rowLook} -mx-1.5 px-1.5`;
 const ICON = '1.75rem';
 const PICK = '7rem';
 const cols = (...trailing: string[]) => ({ gridTemplateColumns: ['minmax(0, 1fr)', ...trailing].join(' ') });
@@ -166,136 +209,82 @@ function IconButton({ label, pressed, disabled, onClick, children }: {
   return disabled ? <span className="flex" title={label}>{button}</span> : button;
 }
 
-// A room's people: its members, then the students placed in it after Fill.
-const roomPeople = (room: RoomSummary, members: Map<string, Member>) => [...room.members, ...room.placed].map(key => members.get(key)!);
+// The working groups with two or more students in a room, when `ties`.
+const tiedGroups = (people: Member[], ties: boolean) => (ties ? unitsOf(people).map(unit => unit[0].group!) : []);
 
-// A room's size, with a star per active student and, when `ties`, a diamond per working group with two or more of them.
-function RoomSize({ room, members, ties }: { room: RoomSummary; members: Map<string, Member>; ties: boolean }) {
+// A room's count on its stage colour: its size, a star per active student and, when `ties`, a ring per working group with two or more of them.
+function RoomSize({ room, members, ties, look }: { room: RoomSummary; members: Map<string, Member>; ties: boolean; look: Look }) {
   const people = roomPeople(room, members);
   const active = people.filter(m => m.active).length;
-  const units = ties ? unitsOf(people).length : 0;
+  const groups = tiedGroups(people, ties);
   return (
-    <Badge className="font-bold tabular-nums">
-      {people.length}
-      {Array.from({ length: active }, (_, i) => <Star key={`a${i}`} className="fill-current" />)}
-      {Array.from({ length: units }, (_, i) => <Diamond key={`g${i}`} className="fill-current" />)}
-    </Badge>
+    <span
+      role="img"
+      aria-label={countLabel(people, groups)}
+      className="flex shrink-0 items-center gap-1 px-1 pb-0.5 text-count text-primary-foreground tabular-nums shadow-base-count"
+      style={{ background: look.stage(room.stage) }}
+    >
+      <span aria-hidden>{people.length}</span>
+      {Array.from({ length: active }, (_, i) => <Star key={`a${i}`} aria-hidden className="size-3 fill-current" />)}
+      {groups.map(g => <Ring key={g} solid color={look.group(g)!} />)}
+    </span>
   );
 }
 
-// A room in the tally: one mark per student in two rows packed like a honeycomb.
-// A star is an active student, a dot anyone else, and, when `ties`, a line ties the students of one working group.
-const STEP = 13;
-const RISE = STEP * 0.866;
-const PAD = 6;
-const STAR = 'M0-5.2 1.29-1.78 4.95-1.61 2.09.68 3.06 4.21 0 2.2-3.06 4.21-2.09.68-4.95-1.61-1.29-1.78z';
-
-function RoomCluster({ room, members, ties }: { room: RoomSummary; members: Map<string, Member>; ties: boolean }) {
-  const people = roomPeople(room, members);
-  // Working groups with two or more students here come first, so they sit side by side and their tie is one short line.
-  const tied = new Set(ties ? unitsOf(people).flat() : []);
-  const together = (m: Member) => tied.has(m);
-  const order = [
-    ...people.filter(together).sort((a, b) => a.group!.localeCompare(b.group!)),
-    ...people.filter(m => !together(m)).sort((a, b) => Number(b.active) - Number(a.active)),
-  ];
-  const top = order.length <= 2 ? order.length : Math.ceil(order.length / 2);
-  const bottom = order.length - top;
-  // The top row runs left to right, the bottom row back from the right, so neighbours in `order` touch.
-  const at = (i: number) => (i < top ? [i * STEP, 0] : [(bottom - 1 - (i - top)) * STEP + STEP / 2, RISE]);
-  const width = Math.max((top - 1) * STEP, bottom > 0 ? (bottom - 0.5) * STEP : 0) + 2 * PAD;
-  const height = (bottom > 0 ? RISE : 0) + 2 * PAD;
-  const label = order.length === 1 ? `${room.name}: 1 student` : `${room.name}: ${order.length} students`;
-  return (
-    <svg role="img" aria-label={label} className="overflow-visible" width={width} height={height} viewBox={`${-PAD} ${-PAD} ${width} ${height}`}>
-      <title>{label}</title>
-      {order.map((m, i) => {
-        const next = order[i + 1];
-        if (!together(m) || !next || next.group !== m.group) return null;
-        const [x1, y1] = at(i);
-        const [x2, y2] = at(i + 1);
-        return <line key={`tie-${m.key}`} className="stroke-primary/60" strokeWidth={1.6} strokeLinecap="round" x1={x1} y1={y1} x2={x2} y2={y2} />;
-      })}
-      {order.map((m, i) => {
-        const [x, y] = at(i);
-        return m.active
-          ? <path key={m.key} className="fill-star stroke-star" strokeWidth={0.9} strokeLinejoin="round" d={STAR} transform={`translate(${x} ${y})`} />
-          : <circle key={m.key} className="fill-primary" cx={x} cy={y} r={3.2} />;
-      })}
-    </svg>
-  );
+// The tally: one lane per stage, one flock per room; a lone student's lane carries their line and choices.
+function lanesFor({ session, actions, members, locked, look }: Parts): Lane[] {
+  return lanesOf(session, members, look).map(({ lone, ...lane }) => {
+    if (!lone) return lane;
+    const joining = lone.choice === 'join' && lone.joinRoom;
+    const loneText = joining ? `${lone.name} joins ${lone.joinRoom}` : `${lone.name} is alone`;
+    return {
+      ...lane,
+      extra: (
+        <>
+          <span className={`min-w-0 truncate ${muted}`} title={loneText}>{loneText}</span>
+          <IconButton
+            label={`Keep ${lone.name} alone`}
+            pressed={lone.choice === 'alone'}
+            disabled={locked}
+            onClick={() => actions.setLone(lone.key, 'alone')}
+          >
+            <User />
+          </IconButton>
+          {lone.joinRoom && (
+            <IconButton
+              label={`${lone.name} joins ${lone.joinRoom}`}
+              pressed={lone.choice === 'join'}
+              disabled={locked}
+              onClick={() => actions.setLone(lone.key, 'join')}
+            >
+              <Users />
+            </IconButton>
+          )}
+        </>
+      ),
+    };
+  });
 }
 
-function Tally({ session, actions, members, locked }: Parts) {
-  const { summary } = session;
-  if (summary.answers === 0) {
-    return <p className={muted}>No answers yet. Students write their stage in the Meet chat.</p>;
-  }
-  return (
-    <ul className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3">
-      {summary.stages.map(line => {
-        const lone = summary.lone.find(l => l.stage === line.stage);
-        const joining = lone && lone.choice === 'join' && lone.joinRoom;
-        const loneText = lone && (joining ? `${lone.name} joins ${lone.joinRoom}` : `${lone.name} is alone`);
-        return (
-          <li key={line.stage} className="col-span-full grid min-h-8 grid-cols-subgrid items-center">
-            <span className="min-w-0 truncate font-strong" title={line.label}>{line.label}</span>
-            <span className="text-right tabular-nums">{line.count}</span>
-            {!lone ? (
-              <span className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1">
-                {line.rooms.map(room => (
-                  <RoomCluster key={room.name} room={room} members={members} ties={!session.mixWorkingGroups} />
-                ))}
-              </span>
-            ) : (
-              <span className="flex min-w-0 items-center gap-1">
-                <span className={`min-w-0 flex-1 truncate ${muted}`} title={loneText}>{loneText}</span>
-                <IconButton
-                  label={`Keep ${lone.name} alone`}
-                  pressed={lone.choice === 'alone'}
-                  disabled={locked}
-                  onClick={() => actions.setLone(lone.key, 'alone')}
-                >
-                  <User />
-                </IconButton>
-                {lone.joinRoom && (
-                  <IconButton
-                    label={`${lone.name} joins ${lone.joinRoom}`}
-                    pressed={lone.choice === 'join'}
-                    disabled={locked}
-                    onClick={() => actions.setLone(lone.key, 'join')}
-                  >
-                    <Users />
-                  </IconButton>
-                )}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-// A working group's mark: a diamond and its name, muted.
-const GroupMark = ({ name }: { name: string }) => (
-  <span className={`flex min-w-0 items-center gap-1 ${muted}`}>
-    <Diamond className="size-2.5 shrink-0 fill-current" />
+// A working group's mark: its ring and its name, muted.
+const GroupMark = ({ name, color }: { name: string; color: string | null }) => (
+  <span className={`flex min-w-0 items-center gap-1.5 text-xs ${muted}`}>
+    <Ring color={color ?? 'currentColor'} />
     <span className="min-w-0 truncate" title={name}>{name}</span>
   </span>
 );
 
-function SplitGroups({ session }: { session: SessionView }) {
+function SplitGroups({ session, look }: Parts) {
   return (
     <Section title="Working groups split by stage">
       {session.summary.splitGroups.map((g, i) => (
         <li key={i} className="not-first:pt-1">
-          <GroupMark name={g.group ?? 'Working group'} />
+          <GroupMark name={g.group ?? 'Working group'} color={look.group(g.group)} />
           <ul>
             {g.members.map(m => (
               <li key={nameKey(m.name)} className={row} style={cols('auto')}>
                 <span className="min-w-0 truncate" title={m.name}>{m.name}</span>
-                <span className={muted}>{stageLabel(m.stage)}</span>
+                <span className={`text-xs ${muted}`}>{stageLabel(m.stage)}</span>
               </li>
             ))}
           </ul>
@@ -306,12 +295,14 @@ function SplitGroups({ session }: { session: SessionView }) {
 }
 
 // A room member in the preview: the name and its marks, then the star and, before Fill, change stage and ignore.
-function MemberRow({ member, roomStage, actions, locked }: { member: Member; roomStage: string; actions: PanelActions; locked: boolean }) {
+function MemberRow({ member, roomStage, actions, locked, look }: {
+  member: Member; roomStage: string; actions: PanelActions; locked: boolean; look: Look;
+}) {
   return (
-    <li className={row} style={locked ? cols(ICON) : cols(ICON, ICON, ICON)}>
+    <li className={`${rowLook} pr-3 pl-8`} style={locked ? cols(ICON) : cols(ICON, ICON, ICON)}>
       <span className="flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 truncate" title={member.message ? `${member.name}: ${member.message}` : member.name}>{member.name}</span>
-        {member.onRoster && member.group && <GroupMark name={member.group} />}
+        {member.onRoster && member.group && <GroupMark name={member.group} color={look.group(member.group)} />}
         <NewBadge isNew={member.isNew} />
         {member.guessed && <Badge variant="secondary" title="Guessed stage">?</Badge>}
         {member.stage !== null && member.stage !== roomStage && <Badge variant="outline">{stageLabel(member.stage)}</Badge>}
@@ -336,29 +327,48 @@ function MemberRow({ member, roomStage, actions, locked }: { member: Member; roo
   );
 }
 
+// The rooms: each a wire off the pole with its perched students, and their rows under it.
+function RoomList({ session, actions, members, locked, look }: Parts) {
+  return (
+    <section className="relative -mt-1.5">
+      <h2 className="sr-only">Rooms</h2>
+      <ul>
+        {session.summary.rooms.map(room => {
+          const people = roomPeople(room, members);
+          const color = look.stage(room.stage);
+          return (
+            <li key={room.name} className="pb-2">
+              <Wire
+                color={color}
+                birds={birdsOf(people, look)}
+                ties={!session.mixWorkingGroups}
+                label={(
+                  <h3 className="flex min-w-0 items-center gap-2">
+                    <span className="min-w-0 truncate font-heading text-room" style={{ color }} title={room.name}>{room.name}</span>
+                    <RoomSize room={room} members={members} ties={!session.mixWorkingGroups} look={look} />
+                  </h3>
+                )}
+              />
+              <ul>
+                {people.map(member => (
+                  <MemberRow key={member.key} member={member} roomStage={room.stage} actions={actions} locked={locked} look={look} />
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// After the rooms: the fill result, then Mix just above Re-split and Fill.
 function Rooms(parts: Parts) {
-  const { session, actions, members, locked } = parts;
+  const { session, actions, locked } = parts;
   const { fillResult } = session;
   const fillText = session.filling ? 'Filling rooms…' : session.ownerCreatesRooms ? 'Fill names' : 'Fill breakout rooms';
   return (
-    <section className="flex flex-col gap-1">
-      <h2 className="font-strong">Rooms</h2>
-      {session.outdated && !session.filled && <Alert>Changed since Split. Press Re-split before Fill.</Alert>}
-      <ul className="flex flex-col gap-3">
-        {session.summary.rooms.map(room => (
-          <li key={room.name} className="sheen rounded-lg border border-line bg-card px-2.5 pt-2 pb-1">
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-1">
-              <span className="min-w-0 truncate font-strong" title={room.name}>{room.name}</span>
-              <RoomSize room={room} members={members} ties={!session.mixWorkingGroups} />
-            </div>
-            <ul>
-              {roomPeople(room, members).map(member => (
-                <MemberRow key={member.key} member={member} roomStage={room.stage} actions={actions} locked={locked} />
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+    <div className="flex flex-col gap-3">
       {fillResult && (
         <Alert variant={fillResult.ok ? 'default' : 'destructive'}>
           {fillResult.lines.map((text, i) => <p key={i}>{text}</p>)}
@@ -377,7 +387,7 @@ function Rooms(parts: Parts) {
           <Button disabled={session.outdated || session.filling} onClick={() => actions.fill()}>{fillText}</Button>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -392,7 +402,7 @@ function NotInRoom({ session, actions, members }: Parts) {
           <li key={n.key} className={row} style={cols(PICK, ICON)}>
             <span className="flex min-w-0 items-center gap-1.5">
               <Name>{n.name}</Name>
-              {n.guess && n.stage && <span className={`truncate ${muted}`}>{`Last: ${stageLabel(n.stage)}`}</span>}
+              {n.guess && n.stage && <span className={`truncate text-xs ${muted}`}>{`Last: ${stageLabel(n.stage)}`}</span>}
             </span>
             <StageSelect value={members.get(n.key)!.stage} onChange={code => actions.setStage(n.key, code)} label={`Stage for ${n.name}`} />
             <IconButton
@@ -452,7 +462,7 @@ function NoAnswer({ session, actions }: Parts) {
           <span className="flex min-w-0 items-center gap-1.5">
             <Name>{n.name}</Name>
             <NewBadge isNew={n.isNew} />
-            {n.lastStage && <span className={`truncate ${muted}`}>{`Last: ${stageLabel(n.lastStage)}`}</span>}
+            {n.lastStage && <span className={`truncate text-xs ${muted}`}>{`Last: ${stageLabel(n.lastStage)}`}</span>}
           </span>
           <StageSelect value={null} onChange={code => actions.setStage(n.key, code)} label={`Stage for ${n.name}`} disabled={session.filling} />
           <IconButton label={`Ignore ${n.name}`} disabled={session.filling} onClick={() => actions.setIgnored(n.key, true)}>
@@ -499,7 +509,7 @@ function FakeMeet({ fake }: { fake: FakeMeetBox }) {
   }
   return (
     <section className="flex flex-col gap-2 rounded-md border border-dashed p-2">
-      <h2 className="font-strong">Fake Meet</h2>
+      <h2 className="font-heading text-heading text-muted-foreground">Fake Meet</h2>
       <form className="flex gap-2" onSubmit={say}>
         <Input name="line" placeholder="Name: message" aria-label="Name: message" autoComplete="off" />
         <Button type="submit" variant="outline">Send</Button>
