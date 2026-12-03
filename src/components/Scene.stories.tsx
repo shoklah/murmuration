@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { User, Users } from 'lucide-react';
 import { fn } from 'storybook/test';
 import { Button } from '@/components/ui/button';
+import { laneLine } from '@/panel/look.js';
 import { Scene } from './Scene';
 import type { Lane } from './Scene';
 
@@ -15,8 +16,7 @@ const flock = (letter: string, n: number, active: number[] = [], groups: (string
 
 const lane = (key: string, label: string, stage: number, flocks: Lane['flocks'], extra?: Lane['extra']): Lane => {
   const count = flocks.reduce((sum, f) => sum + f.birds.length, 0);
-  const rooms = flocks.map(f => `room ${f.letter} ${f.birds.length}`).join(', ');
-  return { key, label, count, color: `var(--stage-${stage})`, line: `${label}: ${count} ${count === 1 ? 'student' : 'students'}, ${rooms}`, flocks, extra };
+  return { key, label, count, color: `var(--stage-${stage})`, line: laneLine(label, count, flocks), flocks, extra };
 };
 
 const g1 = 'var(--group-1)', g2 = 'var(--group-2)', g3 = 'var(--group-3)';

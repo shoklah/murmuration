@@ -27,7 +27,6 @@ export type FakeMeetBox = {
   playDemo(): void;
 };
 
-type RoomSummary = SessionView['summary']['rooms'][number];
 
 type Look = ReturnType<typeof lookOf>;
 
@@ -213,8 +212,7 @@ function IconButton({ label, pressed, disabled, onClick, children }: {
 const tiedGroups = (people: Member[], ties: boolean) => (ties ? unitsOf(people).map(unit => unit[0].group!) : []);
 
 // A room's count on its stage colour: its size, a star per active student and, when `ties`, a ring per working group with two or more of them.
-function RoomSize({ room, members, ties, look }: { room: RoomSummary; members: Map<string, Member>; ties: boolean; look: Look }) {
-  const people = roomPeople(room, members);
+function RoomSize({ people, color, ties, look }: { people: Member[]; color: string; ties: boolean; look: Look }) {
   const active = people.filter(m => m.active).length;
   const groups = tiedGroups(people, ties);
   return (
@@ -222,7 +220,7 @@ function RoomSize({ room, members, ties, look }: { room: RoomSummary; members: M
       role="img"
       aria-label={countLabel(people, groups)}
       className="flex shrink-0 items-center gap-1 px-1 pb-0.5 text-count text-primary-foreground tabular-nums shadow-base-count"
-      style={{ background: look.stage(room.stage) }}
+      style={{ background: color }}
     >
       <span aria-hidden>{people.length}</span>
       {Array.from({ length: active }, (_, i) => <Star key={`a${i}`} aria-hidden className="size-3 fill-current" />)}
@@ -336,16 +334,17 @@ function RoomList({ session, actions, members, locked, look }: Parts) {
         {session.summary.rooms.map(room => {
           const people = roomPeople(room, members);
           const color = look.stage(room.stage);
+          const ties = !session.mixWorkingGroups;
           return (
             <li key={room.name} className="pb-2">
               <Wire
                 color={color}
                 birds={birdsOf(people, look)}
-                ties={!session.mixWorkingGroups}
+                ties={ties}
                 label={(
                   <h3 className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate font-heading text-room" style={{ color }} title={room.name}>{room.name}</span>
-                    <RoomSize room={room} members={members} ties={!session.mixWorkingGroups} look={look} />
+                    <RoomSize people={people} color={color} ties={ties} look={look} />
                   </h3>
                 )}
               />

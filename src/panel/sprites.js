@@ -13,6 +13,17 @@ const ROLES = { '#': 'body', b: 'body', l: 'body', w: 'group', r: 'group', s: 's
  * @returns {{ x: number, y: number, role: 'body'|'group'|'shine'|'ink'|'star' }[]}
  */
 export function cells(grid) {
+  let found = cellsOf.get(grid);
+  if (!found) cellsOf.set(grid, found = cellsIn(grid));
+  return found;
+}
+
+// The grids are constants, so each one's cells and outline are worked out once; drawing asks for them every frame.
+const cellsOf = new WeakMap();
+const outlineOf = new WeakMap();
+
+/** @param {string[]} grid */
+function cellsIn(grid) {
   return grid.flatMap((line, y) => [...line].map((ch, x) => ({ x, y, ch })))
     .filter(c => c.ch !== '.')
     .map(({ x, y, ch }) => ({ x, y, role: ROLES[ch] }));
@@ -25,6 +36,13 @@ export function cells(grid) {
  * @returns {{ x: number, y: number }[]}
  */
 export function outline(grid) {
+  let found = outlineOf.get(grid);
+  if (!found) outlineOf.set(grid, found = outlineIn(grid));
+  return found;
+}
+
+/** @param {string[]} grid */
+function outlineIn(grid) {
   const seen = new Set();
   const out = [];
   for (const { x, y } of cells(grid)) {

@@ -14,9 +14,11 @@ export function Sprite({ grid, px, body, group, className, style }: {
   return (
     <svg aria-hidden className={className} style={style} shapeRendering="crispEdges"
       width={w * px} height={h * px} viewBox={`0 0 ${w} ${h}`}>
-      {cells(grid).map(({ x, y, role }) => role === 'body' || role === 'group'
-        ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={role === 'group' ? group ?? body : body} />
-        : <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} className={FILLS[role]} />)}
+      {cells(grid).map(({ x, y, role }) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1}
+          fill={role === 'body' ? body : role === 'group' ? group ?? body : undefined}
+          className={role === 'body' || role === 'group' ? undefined : FILLS[role]} />
+      ))}
     </svg>
   );
 }

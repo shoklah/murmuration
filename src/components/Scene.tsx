@@ -30,6 +30,9 @@ export function Scene({ title, meta, lanes }: { title: string; meta: ReactNode; 
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
   const width = useWidth(box);
   const [labelWidths, setLabelWidths] = useState<number[]>([]);
+  // The animation's clock, kept across redraws so a new view does not restart the flap and drift.
+  const clock = useRef(0);
+  const laneKeys = lanes.map(lane => lane.key).join();
 
   useLayoutEffect(() => {
     const read = () => {
@@ -40,7 +43,7 @@ export function Scene({ title, meta, lanes }: { title: string; meta: ReactNode; 
     const watch = new ResizeObserver(read);
     labels.current.forEach(el => el && watch.observe(el));
     return () => watch.disconnect();
-  });
+  }, [laneKeys]); // the observer catches each label's later size changes
 
   const layout = layoutScene(lanes.map((lane, i) => ({
     flocks: lane.flocks.map(f => f.birds.length),
@@ -64,9 +67,11 @@ export function Scene({ title, meta, lanes }: { title: string; meta: ReactNode; 
       });
     });
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || birds.length === 0;
+    const start = clock.current;
     return frames(t => {
+      clock.current = start + t;
       drawBackdrop(ctx, { width, height: layout.height, palette });
-      drawBirds(ctx, { birds, palette, t });
+      drawBirds(ctx, { birds, palette, t: clock.current });
     }, { still, schedule });
   });
 
