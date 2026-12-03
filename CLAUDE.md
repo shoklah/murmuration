@@ -44,7 +44,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 ## Code conventions
 
 - The look follows `DESIGN.md`; the extension is dark only, so tokens in `src/index.css` hold one value each under `:root` and the light values live in `DESIGN.md`.
-- The font is a bundled `woff2` in `src/fonts/`, declared in `src/index.css`.
+- The fonts (VT323 for reading, Silkscreen for headings) are bundled `woff2` files in `src/fonts/`, declared in `src/index.css`.
 - Every page's `<html>` and Storybook's preview carry `class="dark"`, which keeps the generated components' `dark:` variants on; there is no `.dark` token block.
 - The look is hand-edited into `src/components/ui/*` (`icon-sm` is 28 px, and `Input` and `Textarea` are `text-sm` at every width); regenerating a component with the shadcn CLI drops it, so re-apply the edits after.
 - The pages are React in `.tsx`, styled with Tailwind and shadcn components and built by Vite into `dist/`; every other file is plain JavaScript.

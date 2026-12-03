@@ -4,19 +4,37 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: 'Source Sans 3 Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url('./fonts/source-sans-3-latin-wght-normal.woff2') format('woff2-variations');
-}
+@font-face { font-family: 'VT323'; font-weight: 400; font-display: swap; src: url('./fonts/vt323-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url('./fonts/silkscreen-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url('./fonts/silkscreen-latin-700-normal.woff2') format('woff2'); }
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Source Sans 3 Variable', system-ui, sans-serif;
-    --font-weight-strong: 650;
-    --tracking-title: 0.005em;
+    --font-heading: 'Silkscreen', monospace;
+    --font-sans: 'VT323', ui-monospace, monospace;
+    --font-weight-strong: 400;
+    --tracking-title: -0.02em;
+    --text-xs: 1.0625rem;
+    --text-xs--line-height: 1.15;
+    --text-sm: 1.25rem;
+    --text-sm--line-height: 1.15;
+    --text-base: 1.25rem;
+    --text-base--line-height: 1.15;
+    --color-headline: var(--headline);
+    --color-headline-shadow: var(--headline-shadow);
+    --color-primary-base: var(--primary-base);
+    --color-secondary-base: var(--secondary-base);
+    --color-pole: var(--pole);
+    --color-pole-lit: var(--pole-lit);
+    --color-pole-shade: var(--pole-shade);
+    --color-stage-1: var(--stage-1);
+    --color-stage-2: var(--stage-2);
+    --color-stage-3: var(--stage-3);
+    --color-stage-4: var(--stage-4);
+    --color-stage-5: var(--stage-5);
+    --color-group-1: var(--group-1);
+    --color-group-2: var(--group-2);
+    --color-group-3: var(--group-3);
+    --color-group-4: var(--group-4);
     --color-star: var(--star);
     --color-line: var(--line);
     --color-field: var(--field);
@@ -51,7 +69,7 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: 0.25rem;
+    --radius-sm: 0;
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) * 1.4);
@@ -62,35 +80,64 @@
 
 :root {
     color-scheme: dark;
-    --background: #0d0f12;
-    --foreground: #f1ead8;
-    --card: #15181d;
-    --card-foreground: #f1ead8;
-    --popover: #181b21;
-    --popover-foreground: #f1ead8;
-    --primary: #f4ecd6;
-    --primary-foreground: #14161a;
-    --secondary: #2a2740;
-    --secondary-foreground: #e6dcff;
-    --muted: #1a1d23;
-    --muted-foreground: #aaa694;
-    --accent: #1c2a29;
-    --accent-foreground: #f1ead8;
-    --destructive: #ff9580;
-    --border: #2a2d33;
-    --input: #4c4f55;
-    --ring: #58cfae;
-    --star: #f6c544;
-    --sheen-green: #40be9c;
-    --sheen-violet: #8468ff;
-    --line: rgb(244 236 214 / 0.14);
-    --field: #101216;
-    --chart-1: #58cfae;
-    --chart-2: #b6a1ff;
-    --chart-3: #f6c544;
-    --chart-4: #ff9580;
-    --chart-5: #aaa694;
-    --radius: 0.625rem;
+    --background: #100d22;
+    --foreground: #f1eeff;
+    --card: #18143a;
+    --card-foreground: #f1eeff;
+    --popover: #1f1a47;
+    --popover-foreground: #f1eeff;
+    --primary: #ffe14d;
+    --primary-foreground: #100d22;
+    --primary-base: #c9a800;
+    --secondary: #2a2458;
+    --secondary-foreground: #f1eeff;
+    --secondary-base: #1a1640;
+    --muted: #1f1a47;
+    --muted-foreground: #b4addc;
+    --accent: #262054;
+    --accent-foreground: #f1eeff;
+    --destructive: #ff6b6b;
+    --border: #3d3577;
+    --input: #7066c0;
+    --ring: #4cd4ff;
+    --star: #ffe14d;
+    --headline: #ffe14d;
+    --headline-shadow: #ff5d8f;
+    --line: #3d3577;
+    --field: #1f1a47;
+    --pole: #3d3577;
+    --pole-lit: #7066c0;
+    --pole-shade: #241f52;
+    --stage-1: #ff5d8f;
+    --stage-2: #4dff8f;
+    --stage-3: #4cd4ff;
+    --stage-4: #c48bff;
+    --stage-5: #ff9a3d;
+    --group-1: #f1eeff;
+    --group-2: #4d6bff;
+    --group-3: #c6ff3d;
+    --group-4: #ff3b3b;
+    --sky-1: #100d22;
+    --sky-2: #16113a;
+    --sky-3: #221650;
+    --sky-4: #3a1a5e;
+    --sky-5: #5c1f68;
+    --sky-6: #8a2470;
+    --sky-7: #c43f7d;
+    --sky-8: #ff5d8f;
+    --sky-9: #ff7a6a;
+    --sky-10: #ff9a3d;
+    --sun-1: #ffe14d;
+    --sun-2: #ffb347;
+    --sun-3: #ff7a6a;
+    --hills: #241f52;
+    --sprite-ink: #100d22;
+    --chart-1: #4cd4ff;
+    --chart-2: #ff5d8f;
+    --chart-3: #4dff8f;
+    --chart-4: #c48bff;
+    --chart-5: #ff9a3d;
+    --radius: 0;
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -106,14 +153,10 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply text-foreground;
-    background:
-      radial-gradient(130% 300px at 0% -70px, color-mix(in oklab, var(--sheen-green) 26%, transparent), transparent 68%) no-repeat,
-      radial-gradient(120% 320px at 100% -90px, color-mix(in oklab, var(--sheen-violet) 30%, transparent), transparent 68%) no-repeat,
-      var(--background);
+    @apply bg-background text-foreground;
     }
   a {
-    color: var(--primary);
+    color: var(--ring);
     text-decoration: underline;
     text-decoration-color: var(--ring);
     text-underline-offset: 4px;
@@ -137,16 +180,3 @@
   background-size: calc(var(--spacing) * 8) 100%, calc(var(--spacing) * 4) 100%;
 }
 
-/* A room panel's plumage: a diagonal green and violet sheen over its fill, in three forms that
-   alternate down a list. */
-@utility sheen {
-  --sheen-g: color-mix(in oklab, var(--sheen-green) 20%, transparent);
-  --sheen-v: color-mix(in oklab, var(--sheen-violet) 22%, transparent);
-  background-image: linear-gradient(118deg, var(--sheen-g) 0%, transparent 42%, transparent 60%, var(--sheen-v) 100%);
-  &:nth-child(3n+2) {
-    background-image: linear-gradient(118deg, var(--sheen-v) 0%, transparent 46%, transparent 64%, var(--sheen-g) 100%);
-  }
-  &:nth-child(3n) {
-    background-image: linear-gradient(104deg, transparent 0%, var(--sheen-g) 52%, var(--sheen-v) 100%);
-  }
-}
