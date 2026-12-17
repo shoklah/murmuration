@@ -39,7 +39,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
   - base-url: http://localhost:{port}
   - checks-from: .
   - look: direction
-  - screens: /src/panel/panel.html?fake, /src/panel/panel.html?fake&at=collecting, /src/panel/panel.html?fake&at=split, /src/panel/panel.html?fake&at=filled, /src/panel/panel.html?fake&at=split&call=usual, /src/roster-page/roster-page.html?fake, /src/demo-call/call.html?at=answering
+  - screens: /src/panel/panel.html?fake, /src/panel/panel.html?fake&at=collecting, /src/panel/panel.html?fake&at=split, /src/panel/panel.html?fake&at=filled, /src/panel/panel.html?fake&at=split&call=usual, /src/roster-page/roster-page.html?fake
   - theme: src/index.css
   - generated: src/components/ui
   - catalog-skip: main.tsx
