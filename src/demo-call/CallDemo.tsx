@@ -10,10 +10,13 @@ type Box = { x: number; y: number; width: number; height: number };
 const TILE = { width: 80, height: 98 };
 const SMALL_TILE = { width: 53, height: 58 };
 const ROOM = { width: 250, height: 110 };
-const FLOOR_WIDTH = 510;
+const ROOM_GAP = 10;
+const TILE_GAP = 5;
+const FLOOR_WIDTH = 2 * ROOM.width + ROOM_GAP;
 
-const roomBox = (i: number): Box => ({ x: (i % 2) * 260, y: Math.floor(i / 2) * 120, ...ROOM });
-const inRoom = (room: Box, k: number): Box => ({ x: room.x + 8 + k * 58, y: room.y + 30, ...SMALL_TILE });
+const tileBox = (i: number): Box => ({ x: (i % 6) * (FLOOR_WIDTH - TILE.width) / 5, y: Math.floor(i / 6) * (TILE.height + TILE_GAP), ...TILE });
+const roomBox = (i: number): Box => ({ x: (i % 2) * (ROOM.width + ROOM_GAP), y: Math.floor(i / 2) * (ROOM.height + ROOM_GAP), ...ROOM });
+const inRoom = (room: Box, k: number): Box => ({ x: room.x + 8 + k * (SMALL_TILE.width + TILE_GAP), y: room.y + 30, ...SMALL_TILE });
 
 const place = ({ x, y, width, height }: Box) => ({ width, height, transform: `translate(${x}px, ${y}px)` });
 
@@ -27,7 +30,7 @@ const actions: PanelActions = {
 /** An invented video call, its chat and the real side panel, for pictures of the extension in use. */
 export function CallDemo({ people, messages, rooms, panel }: {
   people: string[];
-  messages: { sender: string; text: string }[];
+  messages: { id: string; sender: string; text: string }[];
   rooms: Room[];      // empty until Fill: then the tiles move into them
   panel: PanelView;
 }) {
@@ -43,7 +46,7 @@ export function CallDemo({ people, messages, rooms, panel }: {
       <section className="democall-chat" aria-label="Chat">
         <h2>Chat</h2>
         <div className="democall-log">
-          {messages.map(({ sender, text }, i) => <p key={i}><span>{sender}</span> {text}</p>)}
+          {messages.map(({ id, sender, text }) => <p key={id}><span>{sender}</span> {text}</p>)}
         </div>
         <div className="democall-entry" aria-hidden>Send a message</div>
       </section>
@@ -56,18 +59,17 @@ export function CallDemo({ people, messages, rooms, panel }: {
 
 function Floor({ people, rooms }: { people: string[]; rooms: Room[] }) {
   const filled = rooms.length > 0;
-  const left = people.filter(name => !rooms.some(room => room.members.includes(name)));
-  const rest: Box = { ...roomBox(rooms.length + rooms.length % 2), width: FLOOR_WIDTH };
-  const boxes = filled ? [...rooms.map((room, i) => ({ ...room, box: roomBox(i) })), { name: 'Main call', members: left, box: rest }] : [];
-  const boxOf = (name: string, i: number): Box => {
-    const room = boxes.find(r => r.members.includes(name));
-    return room ? inRoom(room.box, room.members.indexOf(name)) : { x: (i % 6) * 85.5, y: Math.floor(i / 6) * 104, ...TILE };
-  };
+  const boxes = rooms.map((room, i) => ({ ...room, box: roomBox(i) }));
+  if (filled) {
+    const left = people.filter(name => !rooms.some(room => room.members.includes(name)));
+    boxes.push({ name: 'Main call', members: left, box: { ...roomBox(rooms.length + rooms.length % 2), width: FLOOR_WIDTH } });
+  }
+  const seats = new Map(boxes.flatMap(({ members, box }) => members.map((name, k) => [name, inRoom(box, k)] as const)));
   return (
     <div className="democall-floor" style={{ width: FLOOR_WIDTH }}>
       {boxes.map(({ name, box }) => <h3 key={name} style={place(box)}>{name}</h3>)}
       {people.map((name, i) => (
-        <div key={name} className="democall-tile" data-small={filled || undefined} style={place(boxOf(name, i))}>
+        <div key={name} className="democall-tile" data-small={filled || undefined} style={place(seats.get(name) ?? tileBox(i))}>
           <span aria-hidden>{name[0]}</span>{name}
         </div>
       ))}

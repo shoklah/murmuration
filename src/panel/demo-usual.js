@@ -37,16 +37,16 @@ const record = (startedAt, students) => ({
   })),
 });
 
-// A student's stage `back` stages before the one they give in this call.
-function stageBefore(track, answer, back) {
-  const path = PATHS[track];
-  return path[Math.max(0, path.indexOf(resolveStage(parseAnswer(answer), { track, lastStage: null }).stage) - back)];
-}
+// Each student's path up to the stage they give in this call, the latest first.
+const CLIMBS = CALL.map(([name, track, answer]) => {
+  const { stage } = resolveStage(parseAnswer(answer), { track, lastStage: null });
+  return { name, stages: PATHS[track].slice(0, PATHS[track].indexOf(stage) + 1).reverse() };
+});
 
 // The three calls before this one: each student moves up to their stage, and misses one call in five.
 const history = ['2026-11-03', '2026-11-10', '2026-11-17'].map((day, call) => record(`${day}T17:00:00Z`, [
-  ...CALL.filter((_, i) => (i + call) % 5 !== 0)
-    .map(([name, track, answer], i) => [name, stageBefore(track, answer, [2, 1, i % 2][call])]),
+  ...CLIMBS.filter((_, i) => (i + call) % 5 !== 0)
+    .map(({ name, stages }, i) => [name, stages[[2, 1, i % 2][call]] ?? stages.at(-1)]),
   ['Mia', 'PW'],
 ]));
 

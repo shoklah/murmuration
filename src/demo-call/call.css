@@ -41,9 +41,8 @@
   font-size: 13px;
   transition: transform 450ms ease-in-out, width 450ms ease-in-out, height 450ms ease-in-out;
 }
+.democall-tile span, .democall-controls span { display: grid; place-items: center; }
 .democall-tile span {
-  display: grid;
-  place-items: center;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -55,14 +54,7 @@
 .democall-tile[data-small] { gap: 1px; font-size: 12px; }
 .democall-tile[data-small] span { width: 28px; height: 28px; font-size: 13px; }
 .democall-controls { display: flex; align-items: center; gap: 10px; height: 64px; }
-.democall-controls span {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
-  background: var(--sidebar-accent);
-}
+.democall-controls span { width: 38px; height: 38px; border-radius: 19px; background: var(--sidebar-accent); }
 .democall-controls span:last-child { width: 54px; background: var(--destructive); color: var(--sidebar); }
 .democall-controls svg { width: 18px; height: 18px; }
 

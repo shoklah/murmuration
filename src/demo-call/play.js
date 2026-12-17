@@ -2,54 +2,49 @@
 // panel's own logic, then split and filled. No DOM here.
 
 import { syncFromMeet, fillRooms } from '../logic/flow.js';
-import { lastKnownStages } from '../logic/history.js';
-import { createSession, split } from '../logic/session.js';
-import { createFakeMeet } from '../meet/fake-meet.js';
+import { split } from '../logic/session.js';
 import { panelView } from '../panel/controller.js';
 import { USUAL } from '../panel/demo-usual.js';
+import { fakeCall } from '../panel/fake-states.js';
 
 const [question, ...answers] = USUAL.answers;
 
 // Every 11th answer in turn, so the stages count up together and the chat mixes the ways of writing one.
+// Each answer comes once as long as 11 does not divide their number (29).
 export const ANSWERS = answers.map((_, i) => answers[(i * 11 + 4) % answers.length]);
+
+// The answers in at the still: the chat then shows several ways of writing a stage.
+export const ANSWERING = 18;
 
 /** A started call with the mentor's question in its chat. */
 export async function createCall() {
-  const meet = createFakeMeet({ participants: USUAL.participants });
-  const ctx = { roster: structuredClone(USUAL.roster), lastStages: lastKnownStages(USUAL.history) };
-  const session = createSession({ startedAt: '2026-11-24T17:00:00Z', meetingCode: 'abc-defg-hij' });
-  const messages = [];
+  const { meet, session, ctx } = fakeCall(USUAL);
   const say = async ([sender, text]) => {
     meet.say(sender, text);
-    messages.push({ sender, text });
     await syncFromMeet(meet, session, ctx);
   };
   await say(question);
   return {
     answer: i => say(ANSWERS[i]),
-    split: () => split(session, ctx),
+    split: async () => split(session, ctx),
     fill: () => fillRooms(meet, session, { createRooms: true }),
-    view: () => ({ people: USUAL.participants, messages: [...messages], rooms: meet.rooms, panel: panelView({ session, ctx }) }),
+    view: () => ({ people: USUAL.participants, messages: meet.messages, rooms: meet.rooms, panel: panelView({ session, ctx }) }),
   };
-}
-
-/** A call with its first `count` answers in; with all of them in, also split and filled. */
-export async function play(count = ANSWERS.length) {
-  const call = await createCall();
-  for (let i = 0; i < count; i++) await call.answer(i);
-  if (count === ANSWERS.length) {
-    call.split();
-    await call.fill();
-  }
-  return call;
 }
 
 export const LOOP_MS = 6000;
 
-// The loop's steps: when each one runs, and the call it leaves. Before the first, the rooms are filled.
+// What happens in a loop and when, from a new call to filled rooms. Before the first step, the last loop's rooms are still shown.
 export const LOOP = [
   { ms: 1800, run: createCall },
   ...ANSWERS.map((_, i) => ({ ms: 2100 + i * 62, run: async call => { await call.answer(i); return call; } })),
-  { ms: 4350, run: async call => { call.split(); return call; } },
+  { ms: 4350, run: async call => { await call.split(); return call; } },
   { ms: 5050, run: async call => { await call.fill(); return call; } },
 ];
+
+/** A call played at once: with its first `count` answers in, or to the loop's end. */
+export async function play(count) {
+  let call = null;
+  for (const step of count === undefined ? LOOP : LOOP.slice(0, count + 1)) call = await step.run(call);
+  return call;
+}

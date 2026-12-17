@@ -14,6 +14,15 @@ export function playDemo(meet, demo = DEMO) {
   for (const [sender, text] of demo.answers) meet.say(sender, text);
 }
 
+/** A demo call just started: its fake Meet, its session and the panel's `ctx`. */
+export function fakeCall(demo) {
+  return {
+    meet: createFakeMeet({ participants: demo.participants }),
+    session: createSession({ startedAt: '2026-11-24T17:00:00Z', meetingCode: 'abc-defg-hij' }),
+    ctx: { roster: structuredClone(demo.roster), lastStages: lastKnownStages(demo.history) },
+  };
+}
+
 /**
  * The fake Meet and the in-memory store of a `?fake` page, brought to a state.
  * Resolves to `{ meet, store }`.
@@ -21,22 +30,18 @@ export function playDemo(meet, demo = DEMO) {
  * @param {typeof DEMO} demo  the call to play: DEMO, or USUAL from demo-usual.js
  */
 export async function fakeAt(at, demo = DEMO) {
-  const meet = createFakeMeet({ participants: demo.participants });
-  const roster = structuredClone(demo.roster);
-  let current = null;
+  const { meet, session, ctx } = fakeCall(demo);
   const step = STATES.indexOf(at);
   if (step >= 0) {
-    const ctx = { roster, lastStages: lastKnownStages(demo.history) };
-    current = createSession({ startedAt: '2026-11-24T17:00:00Z', meetingCode: 'abc-defg-hij' });
     playDemo(meet, demo);
-    await syncFromMeet(meet, current, ctx);
-    if (step >= 1) split(current, ctx);
+    await syncFromMeet(meet, session, ctx);
+    if (step >= 1) split(session, ctx);
     if (step >= 2) {
-      await fillRooms(meet, current, { createRooms: true });
+      await fillRooms(meet, session, { createRooms: true });
       meet.join('Noor');
       meet.say('Noor', 'S02 DS');
-      await syncFromMeet(meet, current, ctx);
+      await syncFromMeet(meet, session, ctx);
     }
   }
-  return { meet, store: createStore({ memory: true, seed: { roster, history: demo.history, current } }) };
+  return { meet, store: createStore({ memory: true, seed: { roster: ctx.roster, history: demo.history, current: step >= 0 ? session : null } }) };
 }

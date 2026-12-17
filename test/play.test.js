@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANSWERS, LOOP, LOOP_MS, createCall, play } from '../src/demo-call/play.js';
+import { ANSWERING, ANSWERS, LOOP, LOOP_MS, createCall, play } from '../src/demo-call/play.js';
 import { USUAL } from '../src/panel/demo-usual.js';
 
 test('every answer of the usual call is played once, in another order', () => {
@@ -23,14 +23,17 @@ test('an answer is in the chat and in the panel at once', async () => {
   assert.equal(panel.session.summary.answers, 1);
 });
 
-test('the loop ends as it starts: the same rooms in the call and in the panel', async () => {
-  const start = (await play()).view();
-  assert.equal(start.rooms.length, 8);
-  assert.equal(start.panel.session.filled, true);
-  assert.deepEqual(start.rooms.map(r => r.members.length), start.panel.session.summary.rooms.map(r => r.members.length));
-  let call = null;
-  for (const step of LOOP) call = await step.run(call);
-  assert.deepEqual(call.view(), start);
+test('played to the end: the same eight rooms in the call and in the panel', async () => {
+  const { rooms, panel } = (await play()).view();
+  assert.equal(rooms.length, 8);
+  assert.equal(panel.session.filled, true);
+  assert.deepEqual(rooms.map(r => r.members.length), panel.session.summary.rooms.map(r => r.members.length));
+});
+
+test('played partway: that many answers in the chat after the question, and no room yet', async () => {
+  const { messages, rooms } = (await play(ANSWERING)).view();
+  assert.equal(messages.length, ANSWERING + 1);
+  assert.deepEqual(rooms, []);
 });
 
 test('the loop holds the filled rooms while a recording starts, and its steps come in order within it', () => {

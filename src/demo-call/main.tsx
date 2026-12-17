@@ -5,9 +5,7 @@ import '../index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CallDemo } from './CallDemo';
-import { LOOP, LOOP_MS, play } from './play.js';
-
-const ANSWERING = 18;   // answers in, when the chat shows several ways of writing a stage
+import { ANSWERING, LOOP, LOOP_MS, play } from './play.js';
 
 const answering = new URLSearchParams(location.search).get('at') === 'answering';
 const root = createRoot(document.getElementById('root')!);
