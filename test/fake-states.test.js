@@ -5,7 +5,9 @@ import { createPanelController } from '../src/panel/controller.js';
 import { DEMO } from '../src/panel/demo.js';
 import { USUAL } from '../src/panel/demo-usual.js';
 import { summarize } from '../src/logic/session.js';
-import { lastKnownStages } from '../src/logic/history.js';
+import { lastKnownStages, timeline } from '../src/logic/history.js';
+import { nameKey } from '../src/logic/roster.js';
+import { PATHS } from '../src/logic/stages.js';
 
 // The saved session at a state, summarized as the panel would on open.
 async function at(state) {
@@ -60,6 +62,19 @@ test('fakeAt plays another call when given one', async () => {
   assert.equal(current.plan.length, 8);
   assert.equal(current.plan.flatMap(r => r.members).length, 28);
   assert.ok(current.plan.every(r => r.members.length >= 3 && r.members.length <= 4));
+});
+
+test('the usual call has a track for every student with a stage, and their past calls lead to it', () => {
+  const { roster, history } = USUAL;
+  assert.equal(history.length, 3);
+  const answered = USUAL.answers.slice(1, -1).map(([name]) => nameKey(name));
+  for (const key of answered) {
+    const path = PATHS[roster.students[key].track];
+    const past = timeline(history, key).map(entry => path.indexOf(entry.stage));
+    assert.ok(past.length >= 2, key);
+    assert.ok(past.every(step => step >= 0), key);                    // every past stage is on their track
+    assert.deepEqual(past, past.toSorted((a, b) => a - b), key);      // and they only move forward
+  }
 });
 
 // Lets every pending promise step run; timers are mocked in the test below, so nothing else moves time.

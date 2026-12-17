@@ -2,19 +2,19 @@
 // `unsupported` lists ops that fail, to try each fallback tier.
 
 export function createFakeMeet({ participants = [], unsupported = [] }) {
-  const messages = [];
   const people = [...participants];
   const fail = (op, error = 'Not supported.') => ({ ok: false, op, error });
 
   const meet = {
+    messages: [],
     rooms: [],
-    say(sender, text) { messages.push({ id: `m${messages.length + 1}`, sender, text }); },
+    say(sender, text) { meet.messages.push({ id: `m${meet.messages.length + 1}`, sender, text }); },
     join(name) { people.push(name); },
     leave(name) { if (people.includes(name)) people.splice(people.indexOf(name), 1); },
 
     async readChat() {
       if (unsupported.includes('readChat')) return fail('readChat');
-      return { ok: true, messages: messages.map(m => ({ ...m })) };
+      return { ok: true, messages: meet.messages.map(m => ({ ...m })) };
     },
     async readParticipants() {
       if (unsupported.includes('readParticipants')) return fail('readParticipants');
