@@ -24,7 +24,7 @@ and the real `Panel` beside it on the real grouping logic. Its only use is to be
   the answers arrive one by one in the chat and the panel counts them, Split, then Fill, when the
   call's tiles move into their rooms.
 - **The still** stops partway through the answers, when the chat shows several ways of writing a stage.
-- **Widths:** from 900 px the call, the chat and the panel; below 900 px the chat and the panel;
+- **Widths:** from 1200 px the call, the chat and the panel; below 1200 px the chat and the panel;
   below 600 px the last four messages above the panel.
 - **States:** the two above. The page has no loading, empty or error state: its data is in the page.
   With reduced motion it stays on the filled rooms.
@@ -47,5 +47,5 @@ and the real `Panel` beside it on the real grouping logic. Its only use is to be
 ## Components
 
 `Panel` and `RosterPage` exist and are unchanged. `CallDemo` is new: nothing draws a call. Its
-styles are plain CSS on the neutral `--sidebar` tokens, because Tailwind classes used there would
-enter the extension's stylesheet.
+styles are plain CSS on the neutral `--sidebar` tokens, and Tailwind does not read its folder, so
+that nothing there enters the extension's stylesheet.

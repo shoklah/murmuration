@@ -1,5 +1,5 @@
-/* The demo call's plain look, on the neutral `--sidebar` tokens. Plain CSS, not Tailwind: utilities
-   used here would enter the extension's stylesheet, and this page is not in its build. */
+/* The demo call's plain look, on the neutral `--sidebar` tokens. Plain CSS: `src/index.css` keeps Tailwind
+   out of this folder, so that nothing here enters the extension's stylesheet. */
 
 .democall {
   --muted-text: color-mix(in oklab, var(--sidebar-foreground) 65%, var(--sidebar));
@@ -12,7 +12,7 @@
   color: var(--sidebar-foreground);
   font: 15px/1.35 system-ui, sans-serif;
 }
-.democall h2, .democall-floor h3 { font-weight: 600; }
+.democall-call h2, .democall-chat h2, .democall-floor h3 { font-weight: 600; }
 
 .democall-call { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 20px; }
 .democall-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; }
@@ -79,7 +79,7 @@
 
 @keyframes democall-in { from { opacity: 0; } }
 
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .democall { grid-template-columns: minmax(0, 1fr) 360px; }
   .democall-call { display: none; }
   .democall-chat { border-left: 0; }

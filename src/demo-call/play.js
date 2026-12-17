@@ -36,15 +36,16 @@ export const LOOP_MS = 6000;
 
 // What happens in a loop and when, from a new call to filled rooms. Before the first step, the last loop's rooms are still shown.
 export const LOOP = [
-  { ms: 1800, run: createCall },
-  ...ANSWERS.map((_, i) => ({ ms: 2100 + i * 62, run: async call => { await call.answer(i); return call; } })),
+  // The first answer comes with the question: a panel with no answer at all names Google's product.
+  { ms: 1800, run: async () => { const call = await createCall(); await call.answer(0); return call; } },
+  ...ANSWERS.slice(1).map((_, i) => ({ ms: 2160 + i * 62, run: async call => { await call.answer(i + 1); return call; } })),
   { ms: 4350, run: async call => { await call.split(); return call; } },
   { ms: 5050, run: async call => { await call.fill(); return call; } },
 ];
 
-/** A call played at once: with its first `count` answers in, or to the loop's end. */
+/** A call played at once: with its first `count` answers in (one or more), or to the loop's end. */
 export async function play(count) {
   let call = null;
-  for (const step of count === undefined ? LOOP : LOOP.slice(0, count + 1)) call = await step.run(call);
+  for (const step of count === undefined ? LOOP : LOOP.slice(0, count)) call = await step.run(call);
   return call;
 }

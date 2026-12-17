@@ -91,4 +91,4 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - The type tokens (`text-title`, `text-count`, `text-room`, `text-heading`, `text-lane`, `text-tag`) go in literal class strings on plain elements, never through `cn` or a ui component's `className`: `cn` merges them as text colours.
 - Stage and group colours passed to the scene and wires are exact `var(--name)` strings; `Scene` resolves only that form for the canvas.
 - `?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`; on the roster page it shows that call's roster.
-- `src/demo-call/` is only for the portfolio's pictures: never an input of the build, and styled in plain CSS (`call.css`), since a Tailwind class used there would enter the extension's stylesheet.
+- `src/demo-call/` is only for the portfolio's pictures: never an input of the build. `src/index.css` keeps Tailwind from reading it (`@source not`), so nothing there enters the extension's stylesheet; its own look is plain CSS in `call.css`.

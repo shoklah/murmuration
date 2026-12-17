@@ -33,7 +33,7 @@ function draw() {
       <Panel
         view={controller.getView()}
         actions={controller}
-        rosterHref={fake ? '../roster-page/roster-page.html?fake' : '#'}
+        rosterHref={fake ? `../roster-page/roster-page.html?fake${call === USUAL ? '&call=usual' : ''}` : '#'}
         onOpenRoster={fake ? undefined : () => { chrome.tabs.create({ url: chrome.runtime.getURL(ROSTER_PAGE) }); }}
         fake={fake ? {
           rooms: fake.meet.rooms,
