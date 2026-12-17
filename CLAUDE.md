@@ -15,6 +15,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - UI backlog fixes plan: `docs/superpowers/plans/2026-11-22-ui-backlog-fixes.md`
 - Arcade look spec: `docs/superpowers/specs/2026-12-03-arcade-look-design.md`
 - Arcade look plan: `docs/superpowers/plans/2026-12-03-arcade-look.md`
+- Demo call spec (the portfolio's pictures): `docs/superpowers/specs/2026-12-17-demo-call-design.md`
 
 ## Commands
 
@@ -38,7 +39,7 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
   - base-url: http://localhost:{port}
   - checks-from: .
   - look: direction
-  - screens: /src/panel/panel.html?fake, /src/panel/panel.html?fake&at=collecting, /src/panel/panel.html?fake&at=split, /src/panel/panel.html?fake&at=filled, /src/panel/panel.html?fake&at=split&call=usual, /src/roster-page/roster-page.html?fake
+  - screens: /src/panel/panel.html?fake, /src/panel/panel.html?fake&at=collecting, /src/panel/panel.html?fake&at=split, /src/panel/panel.html?fake&at=filled, /src/panel/panel.html?fake&at=split&call=usual, /src/roster-page/roster-page.html?fake, /src/demo-call/call.html?at=answering
   - theme: src/index.css
   - generated: src/components/ui
   - catalog-skip: main.tsx
@@ -89,4 +90,5 @@ from Google Meet's chat, groups them by stage and fills Meet's breakout panel.
 - Sprites and the canvas are hidden from the accessibility tree; a lane's hidden line and the rows carry the same facts.
 - The type tokens (`text-title`, `text-count`, `text-room`, `text-heading`, `text-lane`, `text-tag`) go in literal class strings on plain elements, never through `cn` or a ui component's `className`: `cn` merges them as text colours.
 - Stage and group colours passed to the scene and wires are exact `var(--name)` strings; `Scene` resolves only that form for the canvas.
-- `?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`.
+- `?fake&call=usual` plays the usual-size call from `src/panel/demo-usual.js`; on the roster page it shows that call's roster.
+- `src/demo-call/` is only for the portfolio's pictures: never an input of the build, and styled in plain CSS (`call.css`), since a Tailwind class used there would enter the extension's stylesheet.

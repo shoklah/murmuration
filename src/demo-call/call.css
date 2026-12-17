@@ -1,0 +1,105 @@
+/* The demo call's plain look, on the neutral `--sidebar` tokens. Plain CSS, not Tailwind: utilities
+   used here would enter the extension's stylesheet, and this page is not in its build. */
+
+.democall {
+  --muted-text: color-mix(in oklab, var(--sidebar-foreground) 65%, var(--sidebar));
+  --face: color-mix(in oklab, var(--sidebar-foreground) 22%, var(--sidebar));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px 360px;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  font: 15px/1.35 system-ui, sans-serif;
+}
+.democall h2, .democall-floor h3 { font-weight: 600; }
+
+.democall-call { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 20px; }
+.democall-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; }
+.democall-bar span { color: var(--muted-text); }
+.democall-floor { position: relative; flex: 1; min-height: 0; }
+.democall-floor h3 {
+  position: absolute;
+  padding: 5px 9px;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--sidebar-accent) 50%, var(--sidebar));
+  font-size: 13px;
+  animation: democall-in 250ms ease-out;
+}
+.democall-tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--sidebar-accent);
+  color: var(--muted-text);
+  font-size: 13px;
+  transition: transform 450ms ease-in-out, width 450ms ease-in-out, height 450ms ease-in-out;
+}
+.democall-tile span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--face);
+  color: var(--sidebar-foreground);
+  font-size: 15px;
+  font-weight: 600;
+}
+.democall-tile[data-small] { gap: 1px; font-size: 12px; }
+.democall-tile[data-small] span { width: 28px; height: 28px; font-size: 13px; }
+.democall-controls { display: flex; align-items: center; gap: 10px; height: 64px; }
+.democall-controls span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  background: var(--sidebar-accent);
+}
+.democall-controls span:last-child { width: 54px; background: var(--destructive); color: var(--sidebar); }
+.democall-controls svg { width: 18px; height: 18px; }
+
+.democall-chat { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--sidebar-border); }
+.democall-chat h2 { display: flex; align-items: center; flex: none; height: 52px; padding: 0 16px; }
+.democall-log { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 0; overflow: hidden; padding: 0 16px; }
+.democall-log p { flex: none; overflow-wrap: anywhere; animation: democall-in 150ms ease-out; }
+.democall-log span { display: block; color: var(--muted-text); font-size: 12.5px; }
+.democall-entry {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 38px;
+  margin: 14px 16px;
+  padding: 0 12px;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 8px;
+  color: var(--muted-text);
+}
+
+.democall-panel { min-height: 0; overflow: hidden; background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+
+@keyframes democall-in { from { opacity: 0; } }
+
+@media (max-width: 899px) {
+  .democall { grid-template-columns: minmax(0, 1fr) 360px; }
+  .democall-call { display: none; }
+  .democall-chat { border-left: 0; }
+}
+/* A phone: the last four messages, one line each, above the panel. */
+@media (max-width: 599px) {
+  .democall { grid-template-columns: minmax(0, 1fr); grid-template-rows: 112px minmax(0, 1fr); }
+  .democall-chat h2, .democall-entry { display: none; }
+  .democall-log { gap: 6px; padding: 7px 16px; }
+  .democall-log p { overflow: hidden; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+  .democall-log span { display: inline-block; width: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .democall-floor h3, .democall-log p { animation: none; }
+}
