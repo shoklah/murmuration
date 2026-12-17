@@ -11,7 +11,7 @@ const pair = createGroup(roster, 'Finn & Gia');
 for (const [name, track, active, group] of [
   ['Ana', 'SE', true, null], ['Ben', 'DS', true, null], ['Cleo', 'SE', false, null],
   ['Dan', null, false, null], ['Eva', 'DS', false, null],
-  ['Finn', 'DS', false, pair], ['Gia', 'DS', false, pair], ['Hugo', 'DS', false, null],
+  ['Finn', 'DS', false, pair], ['Gia', 'DS', false, pair], ['Hana', 'DS', false, null],
   ['<b>Bold</b>', 'DS', false, null], ['Leo', 'SE', false, null],
   ['Sam', 'SE', false, null], ['Mia', 'SE', false, null],
 ]) {
@@ -29,18 +29,18 @@ const record = (startedAt, students) => ({
 const history = [
   record('2026-11-03T17:00:00Z', [['Ana', 'PW'], ['Leo', 'S02SE'], ['Mia', 'PW'], ['Finn', 'S02DS']]),
   record('2026-11-10T17:00:00Z', [['Ana', 'S01A1'], ['Sam', 'S01A2'], ['Mia', 'PW'], ['Gia', 'S02DS']]),
-  record('2026-11-17T17:00:00Z', [['Ben', 'S01A1'], ['Leo', 'S03SE'], ['Hugo', 'S02DS']]),
+  record('2026-11-17T17:00:00Z', [['Ben', 'S01A1'], ['Leo', 'S03SE'], ['Hana', 'S02DS']]),
 ];
 
 export const DEMO = {
   participants: [
-    'Mentor', 'Ana', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn', 'Gia', 'Hugo',
+    'Mentor', 'Ana', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn', 'Gia', 'Hana',
     '<b>Bold</b>', 'Leo', 'Sam', 'Mia', 'Galaxy S21',
   ],
   answers: [
     ['Mentor', 'Write your stage in the chat please'],
     ['Ana', 'S01 arc 1'], ['Ben', 's1a1'], ['Cleo', 'S01 Arc01'], ['Dan', 'S1 A1'], ['Eva', 'S01'],
-    ['Finn', 'S02 DS'], ['Gia', 's2'], ['Hugo', 'season 2 ds'],
+    ['Finn', 'S02 DS'], ['Gia', 's2'], ['Hana', 'season 2 ds'],
     ['Leo', 'S03 SE'],
     ['Sam', `stuck on "my_ls", ${'segfault'.repeat(37)}help`],
   ],
