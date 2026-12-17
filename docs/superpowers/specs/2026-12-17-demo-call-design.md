@@ -15,7 +15,7 @@ and the real `Panel` beside it on the real grouping logic. Its only use is to be
 | Picture | Page | Frame |
 |---|---|---|
 | Main, a 6 s loop | `/src/demo-call/call.html` | 1200 x 750, and 360 x 720 for a phone |
-| Rooms where people can work together | `/src/panel/panel.html?fake&at=split` | 360 x 720 |
+| Rooms where people can work together | `/src/panel/panel.html?fake&at=split` | 390 x 780 |
 | Nothing new to learn, a still | `/src/demo-call/call.html?at=answering` | 680 x 720 |
 | A roster that remembers | `/src/roster-page/roster-page.html?fake&call=usual` | 1200 x 750 |
 
